@@ -1,0 +1,22 @@
+[package]
+name = "quantcanvas-desktop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+# Only for cross-engine regression checks. Never enabled for portable releases.
+legacy-python = []
+
+[dependencies]
+qc-market-data.workspace = true
+qc-history-parquet.workspace = true
+qc-charts.workspace = true
+qc-research.workspace = true
+eframe = { version = "0.31.1", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+serde.workspace = true
+serde_json.workspace = true
+qc-feed.workspace = true
+tokio.workspace = true

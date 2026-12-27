@@ -1,0 +1,16 @@
+[package]
+name="qc-paper"
+version.workspace=true
+edition.workspace=true
+rust-version.workspace=true
+publish.workspace=true
+
+[dependencies]
+qc-market-data.workspace=true
+qc-research.workspace=true
+rusqlite.workspace=true
+serde.workspace=true
+serde_json.workspace=true
+
+[dev-dependencies]
+tempfile="3"

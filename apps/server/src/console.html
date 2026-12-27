@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuantCanvas · 本机模拟盘</title>
+<style>
+:root{color-scheme:dark;--edge:#263949;--green:#51dbb3;--dim:#97aec3;font:15px/1.55 system-ui,'Microsoft YaHei',sans-serif;background:#0a111c;color:#e7f1fb}
+*{box-sizing:border-box}body{margin:auto;max-width:1100px;padding:20px clamp(14px,4vw,44px)}header,.row,form,.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header,.row{justify-content:space-between}header{padding-bottom:18px;border-bottom:1px solid var(--edge)}b{font-size:21px}b,summary,.online{color:var(--green)}small,label,p{color:var(--dim)}h1{font-size:26px;letter-spacing:.02em;margin:.8em 0 .4em}h2{font-size:18px;margin:0}p{margin:.4em 0 1em}
+button,select,input{color:inherit;background:#17273a;font:inherit;border:1px solid #32465b;border-radius:7px;padding:8px 13px;min-height:42px;max-width:100%}summary,button{cursor:pointer}button:hover{border-color:var(--green)}button:disabled{opacity:.5;cursor:wait}button[type=submit],.primary{background:var(--green);color:#061e19;font-weight:600}details,article,#account{background:#101d2b;border:1px solid var(--edge);border-radius:12px;margin-top:14px;padding:clamp(14px,2.4vw,24px)}#account{margin:10vh auto 0;max-width:390px}#account form>*{width:100%}form{align-items:end}input,select{display:block;margin-top:4px;width:100%;color:#eff8ff}label{flex:auto}#notice,.warn{color:#ffbc86;overflow-wrap:anywhere}#notice:empty{display:none}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:16px;margin:20px 0}dt{font-size:13px;color:var(--dim)}dd{margin:2px 0;font-size:19px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;margin:14px 0}td,th{padding:9px;text-align:left;border-bottom:1px solid var(--edge);font-variant-numeric:tabular-nums}th{color:var(--dim)}.actions{gap:8px}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--green)}[hidden]{display:none!important}@media(max-width:520px){dl{grid-template-columns:1fr 1fr}#identity{width:100%}button{font-size:14px}dd{font-size:16px}}
+</style>
+<header><b>QuantCanvas</b><small>本机服务　/　仅模拟交易</small><div class="actions" id="identity" hidden><span id="owner"></span><button id="logout">退出登录</button></div></header>
+<p id="notice" role="alert"></p>
+<main>
+<section id="account" hidden>
+<h1 id="heading">登录</h1><p id="hint"></p>
+<form id="login"><label>用户名<input required name="username" minlength="3" maxlength="64" autocomplete="username"></label>
+<label>密码<input required name="password" type="password" minlength="10" maxlength="256" autocomplete="current-password"></label>
+<button type="submit" id="enter">登录</button></form></section>
+<section id="desk" hidden>
+<div class="row"><h1>模拟盘监控</h1><div class="actions"><small id="stamp"></small><button id="refresh">刷新</button></div></div>
+<p id="overview"></p>
+<details><summary>＋ 新建现货模拟盘</summary>
+<p>使用策略默认参数和 100,000 初始模拟资金。创建后保持停止，启动后仅读取公共行情。</p>
+<form id="create"><label>行情来源<select name="source"><option>kraken</option><option>coinbase</option></select></label>
+<label>交易对<select name="symbol"><option>BTC/USD</option><option>ETH/USD</option><option>SOL/USD</option></select></label>
+<label>周期<select name="timeframe"><option>1m</option><option>5m</option><option>15m</option><option>1h</option><option>1d</option></select></label>
+<label>策略<select id="strategy" name="strategy" required></select></label><button type="submit">创建模拟盘</button></form></details>
+<div id="runs"></div></section></main>
+<script src="/console.js" defer></script>
+</html>

@@ -1,0 +1,206 @@
+#[cfg(feature = "legacy-python")]
+mod bridge;
+mod chart;
+mod drawings;
+mod live;
+mod panels;
+mod workspace;
+use qc_research::{Specification, StrategyId};
+
+use eframe::egui;
+use qc_market_data::History;
+use qc_research::{Product, Replay, Side};
+use std::{
+    env, fs,
+    path::{Path, PathBuf},
+    sync::Arc,
+    time::{SystemTime, UNIX_EPOCH},
+};
+
+struct Study {
+    history: Arc<History>,
+    spec: Specification,
+    python: Option<String>,
+    replay: Replay,
+}
+
+impl std::ops::Deref for Study {
+    type Target = Specification;
+    fn deref(&self) -> &Specification {
+        &self.spec
+    }
+}
+impl Study {
+    fn title(&self) -> &str {
+        self.python.as_deref().unwrap_or_else(|| {
+            qc_research::catalogue()
+                .iter()
+                .find(|d| d.id == self.spec.id)
+                .unwrap()
+                .name
+        })
+    }
+    fn open(path: &Path, spec: Specification, python: Option<String>) -> Result<Self, String> {
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_err(|e| e.to_string())?;
+        let history =
+            qc_history_parquet::load(path, now.as_millis() as i64).map_err(|e| e.to_string())?;
+        Self::run(Arc::new(history), spec, python)
+    }
+    fn run(
+        history: Arc<History>,
+        spec: Specification,
+        python: Option<String>,
+    ) -> Result<Self, String> {
+        let spec = spec.normalized()?;
+        let replay = match &python {
+            #[cfg(feature = "legacy-python")]
+            Some(id) => bridge::run(id, &history, spec)?,
+            #[cfg(not(feature = "legacy-python"))]
+            Some(_) => return Err("当前版本仅支持原生策略".into()),
+            None => qc_research::run_spec(&history, spec)?,
+        };
+        Ok(Self {
+            history,
+            spec,
+            python,
+            replay,
+        })
+    }
+}
+
+fn history_root() -> PathBuf {
+    env::var_os("QUANTCANVAS_HISTORY_DIR")
+        .filter(|s| !s.is_empty())
+        .map(PathBuf::from)
+        .unwrap_or_else(|| {
+            env::var_os("QUANTCANVAS_DATA_DIR")
+                .filter(|s| !s.is_empty())
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("data"))
+                .join("history")
+        })
+}
+
+fn discover(root: &Path) -> Vec<PathBuf> {
+    let children = |dir: &Path, prefix: &str| -> Vec<PathBuf> {
+        fs::read_dir(dir)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter(|e| {
+                e.file_name().to_string_lossy().starts_with(prefix)
+                    && e.file_type().is_ok_and(|t| t.is_dir())
+            })
+            .map(|e| e.path())
+            .collect()
+    };
+    let mut sources = children(root, "source=");
+    sources.push(root.to_path_buf()); // Legacy v1 omits the source directory.
+    let dirs = sources
+        .iter()
+        .flat_map(|d| children(d, "symbol="))
+        .flat_map(|d| children(&d, "timeframe="));
+    let mut files: Vec<_> = dirs
+        .into_iter()
+        .map(|d| d.join("bars.parquet"))
+        .filter(|p| p.is_file())
+        .collect();
+    files.sort();
+    files
+}
+
+fn main() -> eframe::Result {
+    let mut args = env::args_os().skip(1);
+    let first = args.next();
+    if first.as_deref() == Some(std::ffi::OsStr::new("--check")) {
+        let Some(path) = args.next() else {
+            eprintln!("--check <bars.parquet>");
+            std::process::exit(2)
+        };
+        let mut spec = Specification::default();
+        let mut python = None;
+        let mut trades = false;
+        for option in args {
+            if option == "--perpetual" {
+                spec.model.product = Product::perpetual();
+            } else if let Some(id) = option.to_str().and_then(|s| s.strip_prefix("--strategy=")) {
+                spec.id = serde_json::from_value(serde_json::Value::String(id.into()))
+                    .unwrap_or_else(|_| {
+                        eprintln!("unknown native strategy");
+                        std::process::exit(2)
+                    });
+            } else if let Some(id) = option.to_str().and_then(|s| s.strip_prefix("--python=")) {
+                if !cfg!(feature = "legacy-python") {
+                    eprintln!("Use --strategy=ID for native strategies");
+                    std::process::exit(2);
+                }
+                python = Some(id.to_owned());
+            } else if option == "--trades" {
+                trades = true;
+            } else {
+                eprintln!("--check <bars.parquet> [--strategy=ID] [--perpetual] [--trades]");
+                std::process::exit(2);
+            }
+        }
+        match Study::open(Path::new(&path), spec, python) {
+            Ok(s) => {
+                let r = &s.replay;
+                println!(
+                    "bars={} gaps={} fills={} equity={:.10} fees={:.10} drawdown={:.10} funding={:.10} liquidations={} quantity={:.10} cash={:.10} average={:.10}",
+                    s.history.bars().len(),
+                    s.history.gaps(),
+                    r.fills.len(),
+                    r.equity,
+                    r.fees,
+                    r.max_drawdown,
+                    r.funding,
+                    r.liquidations,
+                    r.quantity,
+                    r.cash,
+                    r.average_price
+                );
+                if trades {
+                    for fill in &r.fills {
+                        let side = if fill.side == Side::Buy {
+                            "buy"
+                        } else {
+                            "sell"
+                        };
+                        println!(
+                            "{},{},{},{},{},{:?}",
+                            s.history.bars()[fill.index].open_ms,
+                            side,
+                            fill.price,
+                            fill.quantity,
+                            fill.fee,
+                            fill.reason
+                        );
+                    }
+                }
+            }
+            Err(e) => {
+                eprintln!("{e}");
+                std::process::exit(1)
+            }
+        }
+        return Ok(());
+    }
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default()
+            .with_inner_size([1280., 790.])
+            .with_min_inner_size([880., 540.]),
+        ..Default::default()
+    };
+    eframe::run_native(
+        "QuantCanvas | Research",
+        options,
+        Box::new(move |cc| {
+            Ok(Box::new(workspace::Workspace::new(
+                &cc.egui_ctx,
+                first.map(PathBuf::from),
+            )))
+        }),
+    )
+}

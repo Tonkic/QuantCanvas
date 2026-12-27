@@ -1,0 +1,10 @@
+[package]
+name = "qc-history-parquet"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+qc-market-data.workspace = true
+parquet = { version = "57", default-features = false, features = ["zstd", "snap"] }

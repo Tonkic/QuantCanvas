@@ -21,6 +21,10 @@ apps/web/dist/
 .env
 .env.*
 !.env.example
-data/
+/data/
 .idea/
 .vscode/
+/target/
+/runtime/
+/.qc-install-*/
+.user-check.*.log
