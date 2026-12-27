@@ -8,3 +8,4 @@ publish.workspace = true
 [dependencies]
 qc-market-data.workspace = true
 parquet = { version = "57", default-features = false, features = ["zstd", "snap"] }
+tempfile = "3"

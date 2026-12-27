@@ -111,9 +111,37 @@ fn discover(root: &Path) -> Vec<PathBuf> {
     files
 }
 
+fn save_recent(args: Vec<String>) -> Result<usize, String> {
+    let [source, symbol, timeframe] = args.as_slice() else {
+        return Err("--save-recent kraken BTC/USD 1m".into());
+    };
+    let market = qc_market_data::Market {
+        source: source.clone(),
+        symbol: symbol.clone(),
+        timeframe: timeframe.clone(),
+    };
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .map_err(|e| e.to_string())?;
+    let history = runtime.block_on(qc_feed::snapshot(&market))?;
+    qc_history_parquet::save_recent(&history_root(), &history, qc_feed::now())
+        .map_err(|e| e.to_string())
+}
+
 fn main() -> eframe::Result {
     let mut args = env::args_os().skip(1);
     let first = args.next();
+    if first.as_deref() == Some(std::ffi::OsStr::new("--save-recent")) {
+        match save_recent(env::args().skip(2).collect()) {
+            Ok(n) => println!("added={n}"),
+            Err(e) => {
+                eprintln!("{e}");
+                std::process::exit(1);
+            }
+        }
+        return Ok(());
+    }
     if first.as_deref() == Some(std::ffi::OsStr::new("--check")) {
         let Some(path) = args.next() else {
             eprintln!("--check <bars.parquet>");

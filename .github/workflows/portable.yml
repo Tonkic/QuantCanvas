@@ -9,6 +9,9 @@ on:
       - 'apps/server/**'
       - 'crates/**'
       - 'tools/smoke-native.ps1'
+      - 'tools/update-native.ps1'
+      - 'update-native.cmd'
+      - 'start.cmd'
       - 'start-desktop.cmd'
       - 'start-remote.cmd'
   workflow_dispatch:
@@ -42,8 +45,10 @@ jobs:
       - name: Stage portable files only
         shell: pwsh
         run: |
+          New-Item -ItemType Directory package/tools | Out-Null
+          Copy-Item start.cmd,start-desktop.cmd,start-remote.cmd,update-native.cmd package/
+          Copy-Item tools/update-native.ps1 package/tools/
           New-Item -ItemType Directory package/runtime | Out-Null
-          Copy-Item start-desktop.cmd,start-remote.cmd package/
           Copy-Item target/release/quantcanvas-desktop.exe,target/release/quantcanvas-server.exe package/runtime/
           Set-Content package/runtime/commit.txt -Value $env:GITHUB_SHA -Encoding ascii
           Get-FileHash package/runtime/*.exe | Format-List

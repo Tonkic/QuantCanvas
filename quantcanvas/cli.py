@@ -24,6 +24,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--host", default="127.0.0.1", help="listen address for both services")
     parser.add_argument("--api-port", type=int, default=8000)
     parser.add_argument("--web-port", type=int, default=5173)
+    parser.add_argument("--remote", action="store_true", help="start Rust and open /remote")
+    parser.add_argument("--native-port", type=int, default=8010)
     parser.add_argument("--no-browser", action="store_true", help="do not open a local browser")
     parser.add_argument("--no-reload", action="store_true", help="disable backend auto-reload")
     parser.add_argument(
@@ -44,7 +46,7 @@ def ensure_frontend_dependencies(skip_install: bool) -> None:
         raise RuntimeError("frontend dependencies are missing; run npm install in apps/web")
     npm = shutil.which("npm")
     if npm is None:
-        raise RuntimeError("npm was not found; install Node.js 20 or newer")
+        raise RuntimeError("npm was not found; install Node.js ^20.19.0 or >=22.12.0")
     print("[QuantCanvas] Installing frontend dependencies…", flush=True)
     subprocess.run([npm, "install"], cwd=WEB_ROOT, check=True)
 
@@ -62,7 +64,7 @@ def process_options() -> dict[str, object]:
 def start_services(args: argparse.Namespace) -> list[subprocess.Popen[bytes]]:
     node = shutil.which("node")
     if node is None:
-        raise RuntimeError("node was not found; install Node.js 20 or newer")
+        raise RuntimeError("node was not found; install Node.js ^20.19.0 or >=22.12.0")
 
     backend = [
         sys.executable,
@@ -89,10 +91,31 @@ def start_services(args: argparse.Namespace) -> list[subprocess.Popen[bytes]]:
     environment = os.environ.copy()
     environment["QUANTCANVAS_API_TARGET"] = f"http://127.0.0.1:{args.api_port}"
     options = process_options()
-    return [
-        subprocess.Popen(backend, cwd=PROJECT_ROOT, env=environment, **options),
-        subprocess.Popen(frontend, cwd=WEB_ROOT, env=environment, **options),
-    ]
+    public = environment.copy()
+    public.pop("QUANTCANVAS_MASTER_KEY", None)
+    native = None
+    if args.remote:
+        if not 1 <= args.native_port <= 65535 or args.native_port in (args.api_port, args.web_port):
+            raise RuntimeError("choose a separate --native-port between 1 and 65535")
+        binary = "quantcanvas-server.exe" if os.name == "nt" else "quantcanvas-server"
+        native = Path(os.environ.get("QUANTCANVAS_SERVER_BIN") or PROJECT_ROOT / "runtime" / binary)
+        if not native.is_file():
+            raise RuntimeError("download the GitHub native build or set QUANTCANVAS_SERVER_BIN")
+        public["QUANTCANVAS_NATIVE_PORT"] = str(args.native_port)
+        public["QUANTCANVAS_NATIVE_TARGET"] = f"http://127.0.0.1:{args.native_port}"
+    processes = []
+    try:
+        processes.append(subprocess.Popen(backend, cwd=PROJECT_ROOT, env=environment, **options))
+        if native:
+            processes.append(
+                subprocess.Popen([str(native)], cwd=PROJECT_ROOT, env=public, **options)
+            )
+        processes.append(subprocess.Popen(frontend, cwd=WEB_ROOT, env=public, **options))
+    except BaseException:
+        for process in reversed(processes):
+            stop_process(process)
+        raise
+    return processes
 
 
 def wait_for_port(host: str, port: int, processes: list[subprocess.Popen[bytes]]) -> None:
@@ -138,10 +161,14 @@ def main(arguments: Sequence[str] | None = None) -> None:
         processes = start_services(args)
         wait_for_port(args.host, args.api_port, processes)
         wait_for_port(args.host, args.web_port, processes)
+        if args.remote:
+            wait_for_port("127.0.0.1", args.native_port, processes)
         browser_host = "127.0.0.1" if args.host in {"0.0.0.0", "::"} else args.host
         url = f"http://{browser_host}:{args.web_port}"
+        if args.remote:
+            url += "/remote"
         print(f"\n[QuantCanvas] Ready: {url}", flush=True)
-        print("[QuantCanvas] Press Ctrl+C to stop both services.\n", flush=True)
+        print("[QuantCanvas] Press Ctrl+C to stop all services.\n", flush=True)
         if not args.no_browser:
             webbrowser.open(url)
         while all(process.poll() is None for process in processes):

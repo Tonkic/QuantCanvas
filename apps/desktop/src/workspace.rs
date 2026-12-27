@@ -20,6 +20,8 @@ pub struct Workspace {
     panels: crate::panels::Panels,
     live: crate::live::Live,
     pending: Option<Receiver<Result<Study, String>>>,
+    saving: Option<Receiver<Result<usize, String>>>,
+    saved: String,
     spec: Specification,
     python: Option<String>,
     #[cfg(feature = "legacy-python")]
@@ -72,6 +74,8 @@ impl Workspace {
             selected: None,
             study: None,
             pending: None,
+            saving: None,
+            saved: String::new(),
             spec: Specification::default(),
             python: None,
             #[cfg(feature = "legacy-python")]
@@ -113,6 +117,24 @@ impl Workspace {
         self.start(ctx, move || Study::open(&path, spec, python));
     }
     fn receive(&mut self) {
+        if let Some(rx) = &self.saving {
+            match rx.try_recv() {
+                Ok(Ok(count)) => {
+                    self.files = discover(&history_root());
+                    self.saved = format!("保存完成，新增 {count} 根");
+                    self.saving = None;
+                }
+                Ok(Err(e)) => {
+                    self.error = e;
+                    self.saving = None;
+                }
+                Err(TryRecvError::Disconnected) => {
+                    self.error = "保存线程意外退出".into();
+                    self.saving = None;
+                }
+                Err(TryRecvError::Empty) => {}
+            }
+        }
         let Some(rx) = &self.pending else {
             return;
         };
@@ -510,6 +532,37 @@ impl eframe::App for Workspace {
                     self.study = None;
                     self.selected = None;
                     self.error.clear();
+                }
+                if self.live.active()
+                    && let Some(study) = &self.study
+                    && ui
+                        .add_enabled(
+                            self.saving.is_none() && self.pending.is_none(),
+                            egui::Button::new("保存近期行情"),
+                        )
+                        .clicked()
+                {
+                    let history = study.history.clone();
+                    let (tx, rx) = mpsc::channel();
+                    self.saving = Some(rx);
+                    self.saved.clear();
+                    self.error.clear();
+                    let ctx = ctx.clone();
+                    std::thread::spawn(move || {
+                        let result = qc_history_parquet::save_recent(
+                            &history_root(),
+                            &history,
+                            qc_feed::now(),
+                        )
+                        .map_err(|e| format!("保存失败：{e}"));
+                        let _ = tx.send(result);
+                        ctx.request_repaint();
+                    });
+                }
+                if self.saving.is_some() {
+                    ui.spinner();
+                } else if !self.saved.is_empty() {
+                    ui.small(&self.saved);
                 }
             });
         });

@@ -67,3 +67,46 @@ def test_windows_children_share_launcher_console_for_one_interrupt(
 ) -> None:
     monkeypatch.setattr(cli.os, "name", "nt")
     assert cli.process_options() == {}
+
+
+def test_remote_launcher_starts_three_services_and_isolates_secret(monkeypatch, tmp_path):
+    binary = tmp_path / "quantcanvas-server.exe"
+    binary.touch()
+    monkeypatch.setenv("QUANTCANVAS_SERVER_BIN", str(binary))
+    monkeypatch.setenv("QUANTCANVAS_MASTER_KEY", "fixture")
+    monkeypatch.setattr(cli.shutil, "which", lambda cmd: cmd)
+    monkeypatch.setattr(cli.subprocess, "run", Mock())
+    spawn = Mock(side_effect=[Mock(), Mock(), Mock()])
+    monkeypatch.setattr(cli.subprocess, "Popen", spawn)
+    assert len(cli.start_services(parse("--remote", "--native-port", "18010"))) == 3
+    backend, native, web = spawn.call_args_list
+    cli.subprocess.run.assert_not_called()
+    assert native.args[0] == [str(binary)]
+    assert backend.kwargs["env"]["QUANTCANVAS_MASTER_KEY"] == "fixture"
+    for child in (native, web):
+        assert "QUANTCANVAS_MASTER_KEY" not in child.kwargs["env"]
+    assert web.kwargs["env"]["QUANTCANVAS_NATIVE_TARGET"] == "http://127.0.0.1:18010"
+    with pytest.raises(RuntimeError, match="separate"):
+        cli.start_services(parse("--remote", "--native-port", "8000"))
+
+
+def test_launcher_cleans_up_after_partial_start(monkeypatch):
+    child = Mock()
+    monkeypatch.setattr(cli.shutil, "which", lambda cmd: cmd)
+    monkeypatch.setattr(cli.subprocess, "Popen", Mock(side_effect=[child, OSError()]))
+    stop = Mock()
+    monkeypatch.setattr(cli, "stop_process", stop)
+    with pytest.raises(OSError):
+        cli.start_services(parse())
+    stop.assert_called_once_with(child)
+
+
+def test_remote_missing_binary_never_compiles(monkeypatch, tmp_path):
+    monkeypatch.setenv("QUANTCANVAS_SERVER_BIN", str(tmp_path / "missing"))
+    monkeypatch.setattr(cli.shutil, "which", lambda cmd: cmd)
+    monkeypatch.setattr(cli.subprocess, "run", Mock())
+    monkeypatch.setattr(cli.subprocess, "Popen", Mock())
+    with pytest.raises(RuntimeError, match="GitHub"):
+        cli.start_services(parse("--remote"))
+    cli.subprocess.run.assert_not_called()
+    cli.subprocess.Popen.assert_not_called()

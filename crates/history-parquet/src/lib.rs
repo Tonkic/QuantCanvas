@@ -1,4 +1,5 @@
-//! Read-only adapter. Never infer identity from the lossy partition path.
+//! Typed history adapter. Never infer identity from the lossy partition path.
+mod write;
 use parquet::{
     basic::{ConvertedType, LogicalType, TimeUnit},
     column::reader::ColumnReaderImpl,
@@ -7,6 +8,7 @@ use parquet::{
 };
 use qc_market_data::{Bar, BarSequence, History, Market};
 use std::{error::Error, fs::File, path::Path};
+pub use write::save_recent;
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 const BATCH: usize = 4096;
