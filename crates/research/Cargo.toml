@@ -10,6 +10,4 @@ qc-market-data.workspace = true
 qc-execution.workspace = true
 qc-indicators.workspace = true
 serde.workspace = true
-
-[dev-dependencies]
 serde_json.workspace = true

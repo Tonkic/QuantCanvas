@@ -85,7 +85,7 @@ async fn blocking<T: Send + 'static>(f: impl FnOnce() -> Result<T> + Send + 'sta
 }
 fn routes(app: App) -> Router {
     let native = Router::new()
-        .route("/strategies", get(async || Json(qc_research::catalogue())))
+        .route("/strategies", get(async || Json(qc_research::directory())))
         .route("/history", get(market::bars))
         .route("/backtest", post(market::backtest))
         .route("/snapshot", get(market::snapshot))

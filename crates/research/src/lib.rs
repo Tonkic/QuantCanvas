@@ -1,7 +1,12 @@
 //! Chart lines and crossover decisions consume the same indicator samples.
 mod channel;
 mod model;
+mod params;
+mod smc;
+mod system;
 pub use model::{Model, Sizing};
+pub use params::{Field, Inputs, parameters};
+pub use smc::{Bias, EntryMode, Kind, Mark, SmcSettings};
 mod strategy;
 pub use qc_execution::{Fill, Product, Reason, Side};
 pub use qc_indicators::Average;
@@ -34,6 +39,7 @@ impl Default for Settings {
 }
 
 pub struct Replay {
+    pub marks: Vec<Mark>,
     pub fills: Vec<Fill>,
     pub equity: f64,
     pub max_drawdown: f64,
@@ -59,13 +65,16 @@ pub fn run_spec(history: &History, spec: Specification) -> Result<Replay, &'stat
     let mut runner = Runner::for_interval(spec, history.market().interval_ms()?)?;
     let mut fast_line = Vec::with_capacity(history.bars().len());
     let mut slow_line = Vec::with_capacity(history.bars().len());
+    let mut marks = Vec::new();
     for bar in history.bars() {
         let (a, b) = runner.advance(bar, true)?;
+        marks.extend_from_slice(runner.marks());
         fast_line.push(a.unwrap_or(f64::NAN));
         slow_line.push(b.unwrap_or(f64::NAN));
     }
     let report = runner.finish();
     Ok(Replay {
+        marks,
         fills: report.fills,
         equity: report.equity,
         max_drawdown: report.max_drawdown,
@@ -78,6 +87,28 @@ pub fn run_spec(history: &History, spec: Specification) -> Result<Replay, &'stat
         fast: fast_line,
         slow: slow_line,
     })
+}
+
+/// HTTP and CLI expose the same names, defaults and bounds as the desktop editor.
+pub fn directory() -> Vec<serde_json::Value> {
+    catalogue()
+        .iter()
+        .map(|d| {
+            let mut item = serde_json::json!(d);
+            item["perpetual_only"] = d.id.perpetual_only().into();
+            if !d.id.classic() {
+                item["parameters"] = serde_json::json!(parameters(d.id));
+                item["parameter_group"] = if d.id == StrategyId::SmcStructure {
+                    "smc"
+                } else {
+                    "inputs"
+                }
+                .into();
+                item["uses_quantity"] = d.id.fixed_quantity().into();
+            }
+            item
+        })
+        .collect()
 }
 
 #[cfg(test)]

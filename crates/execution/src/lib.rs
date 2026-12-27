@@ -50,6 +50,7 @@ pub enum Intent {
         bracket: Option<Bracket>,
     },
     Target(f64),
+    Tighten(f64),
     Exit,
 }
 #[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
@@ -162,6 +163,25 @@ impl Broker {
         let product = self.config.product;
         match intent {
             Intent::Exit => self.trade(i, open, -held, Reason::Exit),
+            Intent::Tighten(stop) => {
+                if let Some(old) = self.bracket
+                    && held != 0.
+                    && stop.is_finite()
+                {
+                    let next = Bracket {
+                        stop: if held > 0. {
+                            stop.max(old.stop)
+                        } else {
+                            stop.min(old.stop)
+                        },
+                        ..old
+                    };
+                    if next.valid(if held > 0. { Side::Buy } else { Side::Sell }, open) {
+                        self.bracket = Some(next);
+                    }
+                }
+                Ok(())
+            }
             Intent::Target(f) => {
                 if !(-10.0..=10.).contains(&f) || (product == Product::Spot && f < 0.) {
                     return Err("invalid target exposure");

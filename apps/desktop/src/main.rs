@@ -2,6 +2,7 @@
 mod bridge;
 mod chart;
 mod drawings;
+mod editor;
 mod live;
 mod panels;
 mod workspace;
@@ -132,6 +133,24 @@ fn save_recent(args: Vec<String>) -> Result<usize, String> {
 fn main() -> eframe::Result {
     let mut args = env::args_os().skip(1);
     let first = args.next();
+    if first.as_deref() == Some(std::ffi::OsStr::new("--strategies")) {
+        println!("{}", serde_json::json!(qc_research::directory()));
+        return Ok(());
+    }
+    if first.as_deref() == Some(std::ffi::OsStr::new("--cmc")) {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .expect("network runtime");
+        match runtime.block_on(qc_feed::sentiment()) {
+            Ok(v) => println!("{}", serde_json::json!(v)),
+            Err(e) => {
+                eprintln!("{e}");
+                std::process::exit(1)
+            }
+        }
+        return Ok(());
+    }
     if first.as_deref() == Some(std::ffi::OsStr::new("--save-recent")) {
         match save_recent(env::args().skip(2).collect()) {
             Ok(n) => println!("added={n}"),
@@ -148,11 +167,22 @@ fn main() -> eframe::Result {
             std::process::exit(2)
         };
         let mut spec = Specification::default();
+        let mut annotations = false;
         let mut python = None;
         let mut trades = false;
         for option in args {
             if option == "--perpetual" {
                 spec.model.product = Product::perpetual();
+            } else if option == "--annotations" {
+                annotations = true;
+            } else if let Some(path) = option.to_str().and_then(|s| s.strip_prefix("--spec=")) {
+                spec = fs::read(path)
+                    .ok()
+                    .and_then(|raw| serde_json::from_slice(&raw).ok())
+                    .unwrap_or_else(|| {
+                        eprintln!("invalid strategy specification file");
+                        std::process::exit(2)
+                    });
             } else if let Some(id) = option.to_str().and_then(|s| s.strip_prefix("--strategy=")) {
                 spec.id = serde_json::from_value(serde_json::Value::String(id.into()))
                     .unwrap_or_else(|_| {
@@ -189,6 +219,9 @@ fn main() -> eframe::Result {
                     r.cash,
                     r.average_price
                 );
+                if annotations {
+                    println!("{}", serde_json::json!(r.marks));
+                }
                 if trades {
                     for fill in &r.fills {
                         let side = if fill.side == Side::Buy {

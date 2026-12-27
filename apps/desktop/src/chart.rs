@@ -32,6 +32,7 @@ pub struct Chart {
     pub view: Viewport,
     pub averages: bool,
     pub markers: bool,
+    pub events: bool,
     drag: f32,
     pub cursor: Option<i64>,
 }
@@ -42,6 +43,7 @@ impl Chart {
             view: Viewport::latest(count),
             averages: true,
             markers: true,
+            events: true,
             drag: 0.,
             cursor: None,
         }
@@ -161,6 +163,45 @@ impl Chart {
                 }
             }
         }
+        if self.events {
+            let first = replay.marks.partition_point(|m| m.index < range.start);
+            let mut labels = Vec::<Rect>::new();
+            for mark in replay.marks[first..]
+                .iter()
+                .take_while(|m| m.index < range.end)
+            {
+                let color = if mark.up { GREEN } else { RED };
+                let px = x(mark.index - range.start);
+                let py = y(mark.price);
+                if let Some(end) = mark.end {
+                    let rect =
+                        Rect::from_two_pos(pos2(px, py), pos2(px + (step * 5.).max(8.), y(end)));
+                    candles.rect_filled(rect, 0., color.gamma_multiply(0.16));
+                    candles.hline(rect.x_range(), py, Stroke::new(1., color));
+                } else {
+                    candles.circle_filled(pos2(px, py), 2.2, color);
+                }
+                if step < 3. || py < plot.top() || py > plot.bottom() {
+                    continue;
+                }
+                let label = mark.kind.label(mark.up);
+                let pos = pos2(px, py + if mark.up { -10. } else { 10. });
+                let rect =
+                    Rect::from_center_size(pos, vec2(9. * label.chars().count() as f32 + 6., 15.));
+                if labels.iter().rev().take(20).any(|r| r.intersects(rect)) {
+                    continue;
+                }
+                labels.push(rect);
+                candles.rect_filled(rect, 2., Color32::from_black_alpha(170));
+                candles.text(
+                    pos,
+                    Align2::CENTER_CENTER,
+                    label,
+                    FontId::proportional(11.),
+                    color,
+                );
+            }
+        }
         if self.markers {
             let start = replay.fills.partition_point(|f| f.index < range.start);
             for f in replay.fills[start..]
@@ -266,12 +307,20 @@ impl Chart {
                 p.text(
                     outer.min + vec2(offset, 21.),
                     Align2::LEFT_TOP,
-                    if matches!(
+                    if !matches!(
                         study.id,
-                        crate::StrategyId::ChannelBreakout
-                            | crate::StrategyId::PaperTradingRangeBreakout
+                        crate::StrategyId::SmaCross | crate::StrategyId::EmaCross
                     ) {
-                        format!("{}  {value}", if offset == 0. { "HIGH" } else { "LOW" })
+                        let (a, b) = match study.id {
+                            crate::StrategyId::SmcStructure => ("Swing H", "Swing L"),
+                            crate::StrategyId::IchimokuCloud => ("云顶", "云底"),
+                            crate::StrategyId::ChannelBreakout
+                            | crate::StrategyId::PaperTradingRangeBreakout
+                            | crate::StrategyId::ObvRsiBreakout
+                            | crate::StrategyId::BbKeltnerSqueeze => ("HIGH", "LOW"),
+                            _ => ("A", "B"),
+                        };
+                        format!("{}  {value}", if offset == 0. { a } else { b })
                     } else {
                         format!("{} {period}  {value}", study.model.average.name())
                     },

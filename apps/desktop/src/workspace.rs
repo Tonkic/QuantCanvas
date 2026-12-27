@@ -23,6 +23,7 @@ pub struct Workspace {
     saving: Option<Receiver<Result<usize, String>>>,
     saved: String,
     spec: Specification,
+    filter: String,
     python: Option<String>,
     #[cfg(feature = "legacy-python")]
     legacy: Vec<crate::bridge::Legacy>,
@@ -77,6 +78,7 @@ impl Workspace {
             saving: None,
             saved: String::new(),
             spec: Specification::default(),
+            filter: String::new(),
             python: None,
             #[cfg(feature = "legacy-python")]
             legacy: Vec::new(),
@@ -214,7 +216,18 @@ impl Workspace {
             .width(ui.available_width())
             .selected_text(label)
             .show_ui(ui, |ui| {
+                ui.add(
+                    egui::TextEdit::singleline(&mut self.filter)
+                        .hint_text("搜索策略 · SMC / ATR / 动量"),
+                );
+                let search = self.filter.trim().to_lowercase();
                 for d in qc_research::catalogue() {
+                    if !search.is_empty()
+                        && !d.name.to_lowercase().contains(&search)
+                        && !serde_json::json!(d.id).to_string().contains(&search)
+                    {
+                        continue;
+                    }
                     if ui
                         .selectable_label(
                             self.python.is_none() && self.spec.id == d.id,
@@ -223,6 +236,14 @@ impl Workspace {
                         .clicked()
                     {
                         self.python = None;
+                        self.filter.clear();
+                        if self.spec.id != d.id {
+                            self.spec.inputs = Default::default();
+                            self.spec.model.sizing = Sizing::Fixed;
+                            if d.id.perpetual_only() && self.spec.model.product == Product::Spot {
+                                self.spec.model.product = Product::perpetual();
+                            }
+                        }
                         self.spec.id = d.id;
                         self.spec.model.average = if d.id == StrategyId::EmaCross {
                             Average::Exponential
@@ -319,6 +340,10 @@ impl Workspace {
                         ui.label("慢速周期");
                         ui.add(egui::DragValue::new(&mut s.slow).range(s.fast + 1..=500));
                         ui.end_row();
+                    } else if self.spec.id == StrategyId::SmcStructure {
+                        crate::editor::smc(ui, &mut self.spec.smc);
+                    } else if !self.spec.id.classic() {
+                        crate::editor::fields(ui, self.spec.id, &mut self.spec.inputs);
                     } else if self.python.is_some() {
                         ui.label("策略参数");
                         ui.label("内置默认值");
@@ -354,7 +379,21 @@ impl Workspace {
                             .speed(100.),
                     );
                     ui.end_row();
-                    if !range && self.python.is_none() {
+                    if !range
+                        && self.python.is_none()
+                        && (self.spec.id.classic() || self.spec.id.fixed_quantity())
+                        && !(self.spec.id == StrategyId::SmcStructure && self.spec.smc.risk_sizing)
+                        && self.spec.inputs.get("risk_sizing").unwrap_or_else(|| {
+                            if matches!(
+                                self.spec.id,
+                                StrategyId::DynamicMacdTrend | StrategyId::ObvRsiBreakout
+                            ) {
+                                1.
+                            } else {
+                                0.
+                            }
+                        }) == 0.
+                    {
                         match &mut model.sizing {
                             Sizing::Fixed => {
                                 ui.label("每次开仓量");
@@ -629,7 +668,10 @@ impl eframe::App for Workspace {
                         ui.colored_label(Color32::YELLOW, "参数已变更，需重新回测");
                     }
                     if study.python.is_none() {
-                        ui.checkbox(&mut self.chart.averages, "指标");
+                        ui.checkbox(&mut self.chart.averages, "策略线");
+                        if !study.replay.marks.is_empty() {
+                            ui.checkbox(&mut self.chart.events, "结构标注");
+                        }
                     }
                     ui.checkbox(&mut self.chart.markers, "成交");
                     if ui.button("回到末端").clicked() {

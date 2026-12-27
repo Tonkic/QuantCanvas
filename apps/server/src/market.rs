@@ -107,6 +107,7 @@ pub async fn backtest(State(app): State<App>, Json(input): Json<Backtest>) -> Re
         }
         let mut first_ms = None;
         let mut recent = std::collections::VecDeque::with_capacity(100);
+        let mut annotations = std::collections::VecDeque::with_capacity(500);
         let mut count = 0usize;
         scan_archive(&app.history, &input.market, |bar| {
             if !(start..end).contains(&bar.open_ms) {
@@ -114,6 +115,12 @@ pub async fn backtest(State(app): State<App>, Json(input): Json<Backtest>) -> Re
             }
             first_ms.get_or_insert(bar.open_ms);
             runner.advance(bar, true)?;
+            for mark in runner.marks() {
+                if annotations.len() == 500 {
+                    annotations.pop_front();
+                }
+                annotations.push_back(*mark);
+            }
             if !runner.report().fills.is_empty() {
                 for fill in runner.take_fills() {
                     count += 1;
@@ -132,6 +139,7 @@ pub async fn backtest(State(app): State<App>, Json(input): Json<Backtest>) -> Re
             "market":input.market,"spec":spec,"bars":runner.count(),
             "first_ms":first_ms,"last_ms":runner.last(),
             "report":runner.report(),"fill_count":count,"recent_fills":recent,
+            "recent_annotations": annotations,
         })))
     })
     .await

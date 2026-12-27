@@ -1,0 +1,1679 @@
+{
+  "abraham-atr-trend": [
+    {
+      "name": "channel_period",
+      "label": "动态通道周期",
+      "kind": "integer",
+      "default": 21,
+      "minimum": 2,
+      "maximum": 300,
+      "step": 1
+    },
+    {
+      "name": "atr_period",
+      "label": "ATR 周期",
+      "kind": "integer",
+      "default": 21,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "channel_atr",
+      "label": "通道 ATR 倍数",
+      "kind": "number",
+      "default": 3.0,
+      "minimum": 0.1,
+      "maximum": 10,
+      "step": 0.1
+    },
+    {
+      "name": "stop_atr",
+      "label": "止损 ATR 倍数",
+      "kind": "number",
+      "default": 2.0,
+      "minimum": 0.1,
+      "maximum": 10,
+      "step": 0.1
+    }
+  ],
+  "adaptive-intraday-momentum-reversal": [
+    {
+      "name": "regime_window",
+      "label": "状态窗口",
+      "kind": "integer",
+      "default": 24,
+      "minimum": 4,
+      "maximum": 240,
+      "step": 1
+    },
+    {
+      "name": "momentum_lookback",
+      "label": "动量窗口",
+      "kind": "integer",
+      "default": 6,
+      "minimum": 1,
+      "maximum": 120,
+      "step": 1
+    },
+    {
+      "name": "trend_threshold",
+      "label": "趋势收益阈值",
+      "kind": "number",
+      "default": 0.015,
+      "minimum": 0.001,
+      "maximum": 0.5,
+      "step": 0.001
+    },
+    {
+      "name": "reversal_zscore",
+      "label": "反转 Z 分数",
+      "kind": "number",
+      "default": 1.75,
+      "minimum": 0.5,
+      "maximum": 5.0,
+      "step": 0.05
+    },
+    {
+      "name": "volume_multiplier",
+      "label": "趋势成交量倍数",
+      "kind": "number",
+      "default": 1.1,
+      "minimum": 0,
+      "maximum": 5.0,
+      "step": 0.05
+    },
+    {
+      "name": "maximum_holding_bars",
+      "label": "最大持仓 K 线数",
+      "kind": "integer",
+      "default": 12,
+      "minimum": 1,
+      "maximum": 240,
+      "step": 1
+    },
+    {
+      "name": "maximum_exposure",
+      "label": "目标敞口",
+      "kind": "number",
+      "default": 1.0,
+      "minimum": 0.05,
+      "maximum": 10.0,
+      "step": 0.05
+    }
+  ],
+  "adaptive-short-term-reversal-scalper": [
+    {
+      "name": "trend_ema",
+      "label": "趋势 EMA",
+      "kind": "integer",
+      "default": 50,
+      "minimum": 5,
+      "maximum": 500,
+      "step": 1
+    },
+    {
+      "name": "zscore_window",
+      "label": "收益 Z 分数窗口",
+      "kind": "integer",
+      "default": 20,
+      "minimum": 5,
+      "maximum": 300,
+      "step": 1
+    },
+    {
+      "name": "atr_period",
+      "label": "ATR 周期",
+      "kind": "integer",
+      "default": 14,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "volume_window",
+      "label": "成交量窗口",
+      "kind": "integer",
+      "default": 20,
+      "minimum": 2,
+      "maximum": 300,
+      "step": 1
+    },
+    {
+      "name": "entry_zscore",
+      "label": "入场 Z 分数",
+      "kind": "number",
+      "default": 1.75,
+      "minimum": 0.5,
+      "maximum": 6,
+      "step": 0.05
+    },
+    {
+      "name": "volume_multiplier",
+      "label": "成交量倍数",
+      "kind": "number",
+      "default": 1.0,
+      "minimum": 0,
+      "maximum": 10,
+      "step": 0.05
+    },
+    {
+      "name": "stop_atr",
+      "label": "止损 ATR 倍数",
+      "kind": "number",
+      "default": 1.0,
+      "minimum": 0.1,
+      "maximum": 10,
+      "step": 0.1
+    },
+    {
+      "name": "target_atr",
+      "label": "止盈 ATR 倍数",
+      "kind": "number",
+      "default": 1.5,
+      "minimum": 0.1,
+      "maximum": 20,
+      "step": 0.1
+    },
+    {
+      "name": "maximum_holding_bars",
+      "label": "最大持仓 K 线数",
+      "kind": "integer",
+      "default": 10,
+      "minimum": 1,
+      "maximum": 500,
+      "step": 1
+    },
+    {
+      "name": "enable_short",
+      "label": "允许做空",
+      "kind": "boolean",
+      "default": true
+    }
+  ],
+  "adx-rsi": [
+    {
+      "name": "rsi_period",
+      "label": "RSI 周期",
+      "kind": "integer",
+      "default": 7,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "adx_period",
+      "label": "ADX 周期",
+      "kind": "integer",
+      "default": 14,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "rsi_low",
+      "label": "RSI 买入阈值",
+      "kind": "number",
+      "default": 30,
+      "minimum": 1,
+      "maximum": 49,
+      "step": 1
+    },
+    {
+      "name": "rsi_high",
+      "label": "RSI 退出阈值",
+      "kind": "number",
+      "default": 70,
+      "minimum": 51,
+      "maximum": 99,
+      "step": 1
+    },
+    {
+      "name": "adx_threshold",
+      "label": "ADX 趋势阈值",
+      "kind": "number",
+      "default": 30,
+      "minimum": 1,
+      "maximum": 99,
+      "step": 1
+    }
+  ],
+  "bb-keltner-squeeze": [
+    {
+      "name": "bb_period",
+      "label": "布林周期",
+      "kind": "integer",
+      "default": 20,
+      "minimum": 5,
+      "maximum": 200,
+      "step": 1
+    },
+    {
+      "name": "bb_deviation",
+      "label": "布林标准差",
+      "kind": "number",
+      "default": 2.0,
+      "minimum": 0.5,
+      "maximum": 5,
+      "step": 0.1
+    },
+    {
+      "name": "kc_period",
+      "label": "Keltner 中轨周期",
+      "kind": "integer",
+      "default": 20,
+      "minimum": 5,
+      "maximum": 200,
+      "step": 1
+    },
+    {
+      "name": "atr_period",
+      "label": "ATR 周期",
+      "kind": "integer",
+      "default": 14,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "kc_atr",
+      "label": "Keltner ATR 倍数",
+      "kind": "number",
+      "default": 1.5,
+      "minimum": 0.1,
+      "maximum": 10,
+      "step": 0.1
+    },
+    {
+      "name": "stop_atr",
+      "label": "止损 ATR 倍数",
+      "kind": "number",
+      "default": 1.5,
+      "minimum": 0.1,
+      "maximum": 10,
+      "step": 0.1
+    },
+    {
+      "name": "target_atr",
+      "label": "止盈 ATR 倍数",
+      "kind": "number",
+      "default": 3.0,
+      "minimum": 0.1,
+      "maximum": 20,
+      "step": 0.1
+    },
+    {
+      "name": "enable_short",
+      "label": "允许做空",
+      "kind": "boolean",
+      "default": true
+    }
+  ],
+  "conformal-pid-momentum": [
+    {
+      "name": "prediction_lookback",
+      "label": "动量预测窗口",
+      "kind": "integer",
+      "default": 6,
+      "minimum": 1,
+      "maximum": 120,
+      "step": 1
+    },
+    {
+      "name": "calibration_window",
+      "label": "校准窗口",
+      "kind": "integer",
+      "default": 96,
+      "minimum": 10,
+      "maximum": 1000,
+      "step": 1
+    },
+    {
+      "name": "minimum_calibration",
+      "label": "最少校准样本",
+      "kind": "integer",
+      "default": 24,
+      "minimum": 3,
+      "maximum": 500,
+      "step": 1
+    },
+    {
+      "name": "coverage",
+      "label": "目标覆盖率",
+      "kind": "number",
+      "default": 0.9,
+      "minimum": 0.5,
+      "maximum": 0.99,
+      "step": 0.01
+    },
+    {
+      "name": "pid_gain",
+      "label": "PID 校准增益",
+      "kind": "number",
+      "default": 0.0001,
+      "minimum": 0,
+      "maximum": 0.01,
+      "step": 0.0001
+    },
+    {
+      "name": "cost_buffer",
+      "label": "额外成本门槛",
+      "kind": "number",
+      "default": 0.001,
+      "minimum": 0,
+      "maximum": 0.05,
+      "step": 0.0005
+    },
+    {
+      "name": "maximum_holding_bars",
+      "label": "最大持仓 K 线数",
+      "kind": "integer",
+      "default": 8,
+      "minimum": 1,
+      "maximum": 240,
+      "step": 1
+    },
+    {
+      "name": "maximum_exposure",
+      "label": "目标敞口",
+      "kind": "number",
+      "default": 1.0,
+      "minimum": 0.05,
+      "maximum": 10.0,
+      "step": 0.05
+    }
+  ],
+  "crypto-intraday-momentum": [
+    {
+      "name": "session_start_hour",
+      "label": "UTC 交易日开始小时",
+      "kind": "integer",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 23,
+      "step": 1
+    },
+    {
+      "name": "observation_hours",
+      "label": "观察小时数",
+      "kind": "integer",
+      "default": 6,
+      "minimum": 1,
+      "maximum": 12,
+      "step": 1
+    },
+    {
+      "name": "holding_hours",
+      "label": "持仓小时数",
+      "kind": "integer",
+      "default": 6,
+      "minimum": 1,
+      "maximum": 12,
+      "step": 1
+    },
+    {
+      "name": "return_threshold",
+      "label": "入场收益阈值",
+      "kind": "number",
+      "default": 0.008,
+      "minimum": 0,
+      "maximum": 0.1,
+      "step": 0.001
+    },
+    {
+      "name": "maximum_exposure",
+      "label": "目标敞口",
+      "kind": "number",
+      "default": 1.0,
+      "minimum": 0.05,
+      "maximum": 10.0,
+      "step": 0.05
+    }
+  ],
+  "donchian-atr-trend": [
+    {
+      "name": "entry_period",
+      "label": "入场通道周期",
+      "kind": "integer",
+      "default": 55,
+      "minimum": 2,
+      "maximum": 500,
+      "step": 1
+    },
+    {
+      "name": "exit_period",
+      "label": "退出通道周期",
+      "kind": "integer",
+      "default": 20,
+      "minimum": 2,
+      "maximum": 500,
+      "step": 1
+    },
+    {
+      "name": "atr_period",
+      "label": "ATR 周期",
+      "kind": "integer",
+      "default": 20,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "stop_atr",
+      "label": "初始止损 ATR 倍数",
+      "kind": "number",
+      "default": 2.0,
+      "minimum": 0.1,
+      "maximum": 10,
+      "step": 0.1
+    }
+  ],
+  "dynamic-macd-trend": [
+    {
+      "name": "macd_fast_period",
+      "label": "MACD 快线",
+      "kind": "integer",
+      "default": 12,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "macd_slow_period",
+      "label": "MACD 慢线",
+      "kind": "integer",
+      "default": 26,
+      "minimum": 3,
+      "maximum": 200,
+      "step": 1
+    },
+    {
+      "name": "macd_signal_period",
+      "label": "MACD 信号线",
+      "kind": "integer",
+      "default": 9,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "fast_ema_period",
+      "label": "快速 EMA",
+      "kind": "integer",
+      "default": 50,
+      "minimum": 2,
+      "maximum": 300,
+      "step": 1
+    },
+    {
+      "name": "slow_ema_period",
+      "label": "慢速 EMA",
+      "kind": "integer",
+      "default": 200,
+      "minimum": 3,
+      "maximum": 600,
+      "step": 1
+    },
+    {
+      "name": "atr_period",
+      "label": "ATR 周期",
+      "kind": "integer",
+      "default": 14,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "swing_lookback",
+      "label": "Swing 回看",
+      "kind": "integer",
+      "default": 10,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "atr_stop_buffer",
+      "label": "止损 ATR 缓冲",
+      "kind": "number",
+      "default": 0.5,
+      "minimum": 0.1,
+      "maximum": 10,
+      "step": 0.1
+    },
+    {
+      "name": "minimum_atr",
+      "label": "最低 ATR",
+      "kind": "number",
+      "default": 0.1,
+      "minimum": 0,
+      "maximum": 1000000,
+      "step": 0.1
+    },
+    {
+      "name": "risk_sizing",
+      "label": "按账户风险定仓",
+      "kind": "boolean",
+      "default": true
+    },
+    {
+      "name": "enable_short",
+      "label": "允许做空",
+      "kind": "boolean",
+      "default": true
+    }
+  ],
+  "ichimoku-cloud": [
+    {
+      "name": "conversion_period",
+      "label": "转换线周期",
+      "kind": "integer",
+      "default": 9,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "base_period",
+      "label": "基准线周期",
+      "kind": "integer",
+      "default": 26,
+      "minimum": 3,
+      "maximum": 200,
+      "step": 1
+    },
+    {
+      "name": "span_b_period",
+      "label": "先行带 B 周期",
+      "kind": "integer",
+      "default": 52,
+      "minimum": 4,
+      "maximum": 400,
+      "step": 1
+    },
+    {
+      "name": "displacement",
+      "label": "云层位移",
+      "kind": "integer",
+      "default": 26,
+      "minimum": 1,
+      "maximum": 200,
+      "step": 1
+    },
+    {
+      "name": "atr_period",
+      "label": "ATR 周期",
+      "kind": "integer",
+      "default": 14,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "stop_atr",
+      "label": "止损 ATR 倍数",
+      "kind": "number",
+      "default": 1.5,
+      "minimum": 0.1,
+      "maximum": 10,
+      "step": 0.1
+    },
+    {
+      "name": "target_atr",
+      "label": "止盈 ATR 倍数",
+      "kind": "number",
+      "default": 3.0,
+      "minimum": 0.1,
+      "maximum": 20,
+      "step": 0.1
+    }
+  ],
+  "intraday-session-momentum-scalper": [
+    {
+      "name": "session_start_hour",
+      "label": "UTC 时段开始小时",
+      "kind": "integer",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 23,
+      "step": 1
+    },
+    {
+      "name": "observation_bars",
+      "label": "观察 K 线数",
+      "kind": "integer",
+      "default": 30,
+      "minimum": 2,
+      "maximum": 500,
+      "step": 1
+    },
+    {
+      "name": "holding_bars",
+      "label": "持仓 K 线数",
+      "kind": "integer",
+      "default": 30,
+      "minimum": 1,
+      "maximum": 500,
+      "step": 1
+    },
+    {
+      "name": "return_threshold",
+      "label": "收益阈值",
+      "kind": "number",
+      "default": 0.002,
+      "minimum": 0,
+      "maximum": 0.2,
+      "step": 0.0005
+    },
+    {
+      "name": "volume_window",
+      "label": "成交量窗口",
+      "kind": "integer",
+      "default": 20,
+      "minimum": 2,
+      "maximum": 300,
+      "step": 1
+    },
+    {
+      "name": "volume_multiplier",
+      "label": "成交量倍数",
+      "kind": "number",
+      "default": 1.0,
+      "minimum": 0,
+      "maximum": 10,
+      "step": 0.05
+    },
+    {
+      "name": "maximum_exposure",
+      "label": "目标敞口",
+      "kind": "number",
+      "default": 1.0,
+      "minimum": 0.05,
+      "maximum": 10,
+      "step": 0.05
+    }
+  ],
+  "keltner-profit-runner": [
+    {
+      "name": "ema_period",
+      "label": "Keltner 中轨 EMA",
+      "kind": "integer",
+      "default": 80,
+      "minimum": 3,
+      "maximum": 400,
+      "step": 1
+    },
+    {
+      "name": "range_ema_period",
+      "label": "波幅 EMA",
+      "kind": "integer",
+      "default": 80,
+      "minimum": 3,
+      "maximum": 400,
+      "step": 1
+    },
+    {
+      "name": "channel_multiplier",
+      "label": "通道波幅倍数",
+      "kind": "number",
+      "default": 3.0,
+      "minimum": 0.1,
+      "maximum": 10,
+      "step": 0.1
+    },
+    {
+      "name": "volume_multiplier",
+      "label": "成交量确认倍数",
+      "kind": "number",
+      "default": 1.5,
+      "minimum": 0.1,
+      "maximum": 10,
+      "step": 0.1
+    },
+    {
+      "name": "hard_stop_pct",
+      "label": "硬止损比例",
+      "kind": "number",
+      "default": 0.06,
+      "minimum": 0.001,
+      "maximum": 0.5,
+      "step": 0.001
+    },
+    {
+      "name": "profit_activation_pct",
+      "label": "盈利保护激活比例",
+      "kind": "number",
+      "default": 0.1,
+      "minimum": 0.001,
+      "maximum": 2,
+      "step": 0.01
+    }
+  ],
+  "multi-trend-vol-target": [
+    {
+      "name": "trend_fast",
+      "label": "快速趋势周期",
+      "kind": "integer",
+      "default": 12,
+      "minimum": 2,
+      "maximum": 500,
+      "step": 1
+    },
+    {
+      "name": "trend_medium",
+      "label": "中速趋势周期",
+      "kind": "integer",
+      "default": 48,
+      "minimum": 3,
+      "maximum": 500,
+      "step": 1
+    },
+    {
+      "name": "trend_slow",
+      "label": "慢速趋势周期",
+      "kind": "integer",
+      "default": 120,
+      "minimum": 4,
+      "maximum": 1000,
+      "step": 1
+    },
+    {
+      "name": "trend_long",
+      "label": "长期趋势周期",
+      "kind": "integer",
+      "default": 240,
+      "minimum": 5,
+      "maximum": 2000,
+      "step": 1
+    },
+    {
+      "name": "volatility_window",
+      "label": "波动率窗口",
+      "kind": "integer",
+      "default": 168,
+      "minimum": 2,
+      "maximum": 2000,
+      "step": 1
+    },
+    {
+      "name": "target_volatility",
+      "label": "目标年化波动率",
+      "kind": "number",
+      "default": 0.1,
+      "minimum": 0.01,
+      "maximum": 1,
+      "step": 0.01
+    },
+    {
+      "name": "rebalance_bars",
+      "label": "调仓间隔 K 线",
+      "kind": "integer",
+      "default": 72,
+      "minimum": 1,
+      "maximum": 720,
+      "step": 1
+    },
+    {
+      "name": "minimum_trend_votes",
+      "label": "最低趋势票数",
+      "kind": "integer",
+      "default": 4,
+      "minimum": 1,
+      "maximum": 4,
+      "step": 1
+    }
+  ],
+  "obv-rsi-breakout": [
+    {
+      "name": "lookback",
+      "label": "突破通道周期",
+      "kind": "integer",
+      "default": 20,
+      "minimum": 3,
+      "maximum": 300,
+      "step": 1
+    },
+    {
+      "name": "obv_ema_period",
+      "label": "OBV EMA 周期",
+      "kind": "integer",
+      "default": 21,
+      "minimum": 2,
+      "maximum": 200,
+      "step": 1
+    },
+    {
+      "name": "rsi_period",
+      "label": "RSI 周期",
+      "kind": "integer",
+      "default": 14,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "rsi_long",
+      "label": "多头 RSI 下限",
+      "kind": "number",
+      "default": 55,
+      "minimum": 50,
+      "maximum": 90,
+      "step": 1
+    },
+    {
+      "name": "rsi_short",
+      "label": "空头 RSI 上限",
+      "kind": "number",
+      "default": 45,
+      "minimum": 10,
+      "maximum": 50,
+      "step": 1
+    },
+    {
+      "name": "atr_period",
+      "label": "ATR 周期",
+      "kind": "integer",
+      "default": 14,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "stop_atr",
+      "label": "止损 ATR 倍数",
+      "kind": "number",
+      "default": 1.5,
+      "minimum": 0.1,
+      "maximum": 10,
+      "step": 0.1
+    },
+    {
+      "name": "target_atr",
+      "label": "止盈 ATR 倍数",
+      "kind": "number",
+      "default": 3.0,
+      "minimum": 0.1,
+      "maximum": 20,
+      "step": 0.1
+    },
+    {
+      "name": "enable_short",
+      "label": "允许做空",
+      "kind": "boolean",
+      "default": true
+    },
+    {
+      "name": "risk_sizing",
+      "label": "按账户风险定仓",
+      "kind": "boolean",
+      "default": true
+    }
+  ],
+  "paper-futures-time-series-momentum": [
+    {
+      "name": "lookback_days",
+      "label": "形成期天数",
+      "kind": "integer",
+      "default": 365,
+      "minimum": 30,
+      "maximum": 730,
+      "step": 1
+    },
+    {
+      "name": "skip_days",
+      "label": "跳过天数",
+      "kind": "integer",
+      "default": 30,
+      "minimum": 1,
+      "maximum": 90,
+      "step": 1
+    },
+    {
+      "name": "volatility_center_days",
+      "label": "EWMA 波动率中心天数",
+      "kind": "integer",
+      "default": 60,
+      "minimum": 5,
+      "maximum": 365,
+      "step": 1
+    },
+    {
+      "name": "rebalance_days",
+      "label": "调仓间隔天数",
+      "kind": "integer",
+      "default": 30,
+      "minimum": 1,
+      "maximum": 90,
+      "step": 1
+    },
+    {
+      "name": "target_volatility",
+      "label": "单市场目标年化波动率",
+      "kind": "number",
+      "default": 0.4,
+      "minimum": 0.01,
+      "maximum": 1,
+      "step": 0.01
+    },
+    {
+      "name": "maximum_exposure",
+      "label": "最大名义仓位",
+      "kind": "number",
+      "default": 2.0,
+      "minimum": 0.1,
+      "maximum": 10,
+      "step": 0.1
+    }
+  ],
+  "paper-time-series-momentum": [
+    {
+      "name": "lookback_days",
+      "label": "动量回看天数",
+      "kind": "integer",
+      "default": 365,
+      "minimum": 7,
+      "maximum": 730,
+      "step": 1
+    },
+    {
+      "name": "volatility_days",
+      "label": "波动率窗口天数",
+      "kind": "integer",
+      "default": 60,
+      "minimum": 7,
+      "maximum": 365,
+      "step": 1
+    },
+    {
+      "name": "rebalance_days",
+      "label": "调仓间隔天数",
+      "kind": "integer",
+      "default": 30,
+      "minimum": 1,
+      "maximum": 90,
+      "step": 1
+    },
+    {
+      "name": "target_volatility",
+      "label": "目标年化波动率",
+      "kind": "number",
+      "default": 0.15,
+      "minimum": 0.01,
+      "maximum": 1.0,
+      "step": 0.01
+    },
+    {
+      "name": "maximum_exposure",
+      "label": "最大仓位比例",
+      "kind": "number",
+      "default": 1.0,
+      "minimum": 0.05,
+      "maximum": 3.0,
+      "step": 0.05
+    }
+  ],
+  "perpetual-regime-momentum": [
+    {
+      "name": "fast_ema",
+      "label": "快速 EMA",
+      "kind": "integer",
+      "default": 50,
+      "minimum": 2,
+      "maximum": 300,
+      "step": 1
+    },
+    {
+      "name": "slow_ema",
+      "label": "慢速 EMA",
+      "kind": "integer",
+      "default": 200,
+      "minimum": 3,
+      "maximum": 600,
+      "step": 1
+    },
+    {
+      "name": "adx_period",
+      "label": "ADX 周期",
+      "kind": "integer",
+      "default": 14,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "adx_threshold",
+      "label": "ADX 趋势阈值",
+      "kind": "number",
+      "default": 20,
+      "minimum": 1,
+      "maximum": 60,
+      "step": 1
+    },
+    {
+      "name": "rsi_period",
+      "label": "RSI 周期",
+      "kind": "integer",
+      "default": 14,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "rsi_long",
+      "label": "多头 RSI 阈值",
+      "kind": "number",
+      "default": 55,
+      "minimum": 50,
+      "maximum": 80,
+      "step": 1
+    },
+    {
+      "name": "rsi_short",
+      "label": "空头 RSI 阈值",
+      "kind": "number",
+      "default": 45,
+      "minimum": 20,
+      "maximum": 50,
+      "step": 1
+    },
+    {
+      "name": "atr_period",
+      "label": "ATR 周期",
+      "kind": "integer",
+      "default": 14,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "stop_atr",
+      "label": "止损 ATR 倍数",
+      "kind": "number",
+      "default": 1.5,
+      "minimum": 0.2,
+      "maximum": 10,
+      "step": 0.1
+    },
+    {
+      "name": "target_atr",
+      "label": "止盈 ATR 倍数",
+      "kind": "number",
+      "default": 3,
+      "minimum": 0.2,
+      "maximum": 20,
+      "step": 0.1
+    },
+    {
+      "name": "breakout_period",
+      "label": "突破周期",
+      "kind": "integer",
+      "default": 20,
+      "minimum": 3,
+      "maximum": 300,
+      "step": 1
+    },
+    {
+      "name": "volume_period",
+      "label": "成交量均线周期",
+      "kind": "integer",
+      "default": 20,
+      "minimum": 2,
+      "maximum": 300,
+      "step": 1
+    },
+    {
+      "name": "volume_multiplier",
+      "label": "成交量确认倍数",
+      "kind": "number",
+      "default": 1.2,
+      "minimum": 0,
+      "maximum": 10,
+      "step": 0.1
+    },
+    {
+      "name": "min_atr_pct",
+      "label": "最小 ATR/价格",
+      "kind": "number",
+      "default": 0.002,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 0.001
+    },
+    {
+      "name": "max_atr_pct",
+      "label": "最大 ATR/价格",
+      "kind": "number",
+      "default": 0.05,
+      "minimum": 0.001,
+      "maximum": 1,
+      "step": 0.001
+    }
+  ],
+  "session-opening-range-breakout": [
+    {
+      "name": "session_start_hour",
+      "label": "UTC 时段开始小时",
+      "kind": "integer",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 23,
+      "step": 1
+    },
+    {
+      "name": "range_hours",
+      "label": "开盘区间小时数",
+      "kind": "integer",
+      "default": 3,
+      "minimum": 1,
+      "maximum": 12,
+      "step": 1
+    },
+    {
+      "name": "maximum_holding_hours",
+      "label": "最大持仓小时数",
+      "kind": "integer",
+      "default": 8,
+      "minimum": 1,
+      "maximum": 20,
+      "step": 1
+    },
+    {
+      "name": "breakout_buffer",
+      "label": "突破缓冲比例",
+      "kind": "number",
+      "default": 0.001,
+      "minimum": 0,
+      "maximum": 0.05,
+      "step": 0.0005
+    },
+    {
+      "name": "maximum_exposure",
+      "label": "目标敞口",
+      "kind": "number",
+      "default": 1.0,
+      "minimum": 0.05,
+      "maximum": 10.0,
+      "step": 0.05
+    }
+  ],
+  "session-range-breakout-scalper": [
+    {
+      "name": "session_start_hour",
+      "label": "UTC 时段开始小时",
+      "kind": "integer",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 23,
+      "step": 1
+    },
+    {
+      "name": "range_bars",
+      "label": "区间 K 线数",
+      "kind": "integer",
+      "default": 15,
+      "minimum": 2,
+      "maximum": 300,
+      "step": 1
+    },
+    {
+      "name": "volume_window",
+      "label": "成交量窗口",
+      "kind": "integer",
+      "default": 20,
+      "minimum": 2,
+      "maximum": 300,
+      "step": 1
+    },
+    {
+      "name": "atr_period",
+      "label": "ATR 周期",
+      "kind": "integer",
+      "default": 14,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "volume_multiplier",
+      "label": "放量倍数",
+      "kind": "number",
+      "default": 1.2,
+      "minimum": 0,
+      "maximum": 10,
+      "step": 0.05
+    },
+    {
+      "name": "breakout_buffer",
+      "label": "突破缓冲",
+      "kind": "number",
+      "default": 0.0005,
+      "minimum": 0,
+      "maximum": 0.1,
+      "step": 0.0001
+    },
+    {
+      "name": "stop_atr",
+      "label": "止损 ATR 倍数",
+      "kind": "number",
+      "default": 1.0,
+      "minimum": 0.1,
+      "maximum": 10,
+      "step": 0.1
+    },
+    {
+      "name": "target_atr",
+      "label": "止盈 ATR 倍数",
+      "kind": "number",
+      "default": 2.0,
+      "minimum": 0.1,
+      "maximum": 20,
+      "step": 0.1
+    },
+    {
+      "name": "maximum_holding_bars",
+      "label": "最大持仓 K 线数",
+      "kind": "integer",
+      "default": 24,
+      "minimum": 1,
+      "maximum": 500,
+      "step": 1
+    },
+    {
+      "name": "enable_short",
+      "label": "允许做空",
+      "kind": "boolean",
+      "default": true
+    }
+  ],
+  "sma-atr-trailing": [
+    {
+      "name": "fast_period",
+      "label": "快速 SMA",
+      "kind": "integer",
+      "default": 20,
+      "minimum": 2,
+      "maximum": 300,
+      "step": 1
+    },
+    {
+      "name": "slow_period",
+      "label": "慢速 SMA",
+      "kind": "integer",
+      "default": 100,
+      "minimum": 3,
+      "maximum": 600,
+      "step": 1
+    },
+    {
+      "name": "atr_period",
+      "label": "ATR 周期",
+      "kind": "integer",
+      "default": 100,
+      "minimum": 2,
+      "maximum": 300,
+      "step": 1
+    },
+    {
+      "name": "trailing_atr",
+      "label": "跟踪止损 ATR 倍数",
+      "kind": "number",
+      "default": 2.0,
+      "minimum": 0.1,
+      "maximum": 10,
+      "step": 0.1
+    }
+  ],
+  "smc-structure": [
+    {
+      "name": "swing_length",
+      "label": "Swing 确认长度",
+      "kind": "integer",
+      "default": 3,
+      "minimum": 1,
+      "maximum": 20,
+      "step": 1
+    },
+    {
+      "name": "setup_window",
+      "label": "扫掠有效 K 线数",
+      "kind": "integer",
+      "default": 12,
+      "minimum": 1,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "atr_period",
+      "label": "位移 ATR 周期",
+      "kind": "integer",
+      "default": 14,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "displacement_atr",
+      "label": "位移实体 ATR 倍数",
+      "kind": "number",
+      "default": 0.8,
+      "minimum": 0.1,
+      "maximum": 5,
+      "step": 0.1
+    },
+    {
+      "name": "require_fvg",
+      "label": "要求同时出现 FVG",
+      "kind": "boolean",
+      "default": false
+    },
+    {
+      "name": "risk_sizing",
+      "label": "按账户风险定仓",
+      "kind": "boolean",
+      "default": true
+    },
+    {
+      "name": "risk_reward",
+      "label": "目标盈亏比 R",
+      "kind": "number",
+      "default": 2.0,
+      "minimum": 0.5,
+      "maximum": 10,
+      "step": 0.25
+    },
+    {
+      "name": "enable_short",
+      "label": "允许做空",
+      "kind": "boolean",
+      "default": true
+    },
+    {
+      "name": "entry_mode",
+      "label": "入场模式",
+      "kind": "choice",
+      "default": "structure-break",
+      "choices": [
+        "structure-break",
+        "order-block-retest"
+      ]
+    },
+    {
+      "name": "require_value_zone",
+      "label": "要求折价/溢价区",
+      "kind": "boolean",
+      "default": false
+    },
+    {
+      "name": "minimum_pullbacks",
+      "label": "OB 回测前最少确认回撤",
+      "kind": "integer",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 4,
+      "step": 1
+    },
+    {
+      "name": "higher_timeframe",
+      "label": "高周期方向过滤",
+      "kind": "choice",
+      "default": "off",
+      "choices": [
+        "off",
+        "5m",
+        "15m",
+        "1h",
+        "4h",
+        "1d"
+      ]
+    }
+  ],
+  "vamo-scalper": [
+    {
+      "name": "roc_period",
+      "label": "ROC 周期",
+      "kind": "integer",
+      "default": 5,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "atr_period",
+      "label": "ATR 周期",
+      "kind": "integer",
+      "default": 14,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "signal_period",
+      "label": "信号 EMA 周期",
+      "kind": "integer",
+      "default": 5,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "maximum_atr_pct",
+      "label": "最大 ATR 百分比",
+      "kind": "number",
+      "default": 0.03,
+      "minimum": 0.001,
+      "maximum": 1,
+      "step": 0.001
+    },
+    {
+      "name": "stop_atr",
+      "label": "止损 ATR 倍数",
+      "kind": "number",
+      "default": 1.0,
+      "minimum": 0.1,
+      "maximum": 10,
+      "step": 0.1
+    },
+    {
+      "name": "target_atr",
+      "label": "止盈 ATR 倍数",
+      "kind": "number",
+      "default": 2.0,
+      "minimum": 0.1,
+      "maximum": 20,
+      "step": 0.1
+    },
+    {
+      "name": "maximum_holding_bars",
+      "label": "最大持仓 K 线数",
+      "kind": "integer",
+      "default": 12,
+      "minimum": 1,
+      "maximum": 300,
+      "step": 1
+    },
+    {
+      "name": "enable_short",
+      "label": "允许做空",
+      "kind": "boolean",
+      "default": true
+    }
+  ],
+  "volatility-squeeze-micro-breakout": [
+    {
+      "name": "period",
+      "label": "通道周期",
+      "kind": "integer",
+      "default": 20,
+      "minimum": 5,
+      "maximum": 200,
+      "step": 1
+    },
+    {
+      "name": "atr_period",
+      "label": "ATR 周期",
+      "kind": "integer",
+      "default": 14,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "volume_window",
+      "label": "成交量窗口",
+      "kind": "integer",
+      "default": 20,
+      "minimum": 2,
+      "maximum": 300,
+      "step": 1
+    },
+    {
+      "name": "bb_deviation",
+      "label": "布林标准差",
+      "kind": "number",
+      "default": 2.0,
+      "minimum": 0.5,
+      "maximum": 5,
+      "step": 0.1
+    },
+    {
+      "name": "kc_atr",
+      "label": "Keltner ATR 倍数",
+      "kind": "number",
+      "default": 1.5,
+      "minimum": 0.1,
+      "maximum": 10,
+      "step": 0.1
+    },
+    {
+      "name": "volume_multiplier",
+      "label": "放量倍数",
+      "kind": "number",
+      "default": 1.1,
+      "minimum": 0,
+      "maximum": 10,
+      "step": 0.05
+    },
+    {
+      "name": "stop_atr",
+      "label": "止损 ATR 倍数",
+      "kind": "number",
+      "default": 1.0,
+      "minimum": 0.1,
+      "maximum": 10,
+      "step": 0.1
+    },
+    {
+      "name": "target_atr",
+      "label": "止盈 ATR 倍数",
+      "kind": "number",
+      "default": 2.0,
+      "minimum": 0.1,
+      "maximum": 20,
+      "step": 0.1
+    },
+    {
+      "name": "maximum_holding_bars",
+      "label": "最大持仓 K 线数",
+      "kind": "integer",
+      "default": 18,
+      "minimum": 1,
+      "maximum": 500,
+      "step": 1
+    },
+    {
+      "name": "enable_short",
+      "label": "允许做空",
+      "kind": "boolean",
+      "default": true
+    }
+  ],
+  "vwap-volume-pullback-scalper": [
+    {
+      "name": "fast_ema",
+      "label": "快速 EMA",
+      "kind": "integer",
+      "default": 9,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "slow_ema",
+      "label": "慢速 EMA",
+      "kind": "integer",
+      "default": 21,
+      "minimum": 3,
+      "maximum": 300,
+      "step": 1
+    },
+    {
+      "name": "volume_window",
+      "label": "成交量窗口",
+      "kind": "integer",
+      "default": 20,
+      "minimum": 2,
+      "maximum": 300,
+      "step": 1
+    },
+    {
+      "name": "atr_period",
+      "label": "ATR 周期",
+      "kind": "integer",
+      "default": 14,
+      "minimum": 2,
+      "maximum": 100,
+      "step": 1
+    },
+    {
+      "name": "volume_multiplier",
+      "label": "放量倍数",
+      "kind": "number",
+      "default": 1.2,
+      "minimum": 0,
+      "maximum": 10,
+      "step": 0.05
+    },
+    {
+      "name": "pullback_tolerance",
+      "label": "VWAP 回踩容差",
+      "kind": "number",
+      "default": 0.002,
+      "minimum": 0,
+      "maximum": 0.1,
+      "step": 0.0005
+    },
+    {
+      "name": "stop_atr",
+      "label": "止损 ATR 倍数",
+      "kind": "number",
+      "default": 1.0,
+      "minimum": 0.1,
+      "maximum": 10,
+      "step": 0.1
+    },
+    {
+      "name": "target_atr",
+      "label": "止盈 ATR 倍数",
+      "kind": "number",
+      "default": 1.8,
+      "minimum": 0.1,
+      "maximum": 20,
+      "step": 0.1
+    },
+    {
+      "name": "maximum_holding_bars",
+      "label": "最大持仓 K 线数",
+      "kind": "integer",
+      "default": 12,
+      "minimum": 1,
+      "maximum": 300,
+      "step": 1
+    },
+    {
+      "name": "enable_short",
+      "label": "允许做空",
+      "kind": "boolean",
+      "default": true
+    }
+  ]
+}

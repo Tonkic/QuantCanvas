@@ -117,6 +117,7 @@ pub fn run(id: &str, h: &History, s: Specification) -> Result<Replay, String> {
         quantity: result.quantity,
         cash: result.cash,
         average_price: result.average_price,
+        marks: vec![],
         fast: vec![],
         slow: vec![],
     })

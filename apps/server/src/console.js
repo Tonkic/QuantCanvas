@@ -128,6 +128,7 @@ perform(async () => {
   $('owner').textContent = user.username;
   $('identity').hidden = false;
   for (const d of await api('/api/native/strategies')) {
+    if (d.perpetual_only) continue;
     names.set(d.id,d.name); $('strategy').add(new Option(d.name,d.id));
   }
   $('desk').hidden = false;

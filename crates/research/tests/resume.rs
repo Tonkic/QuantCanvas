@@ -4,6 +4,9 @@ use qc_research::{Runner, Specification, catalogue};
 #[test]
 fn checkpoint_keeps_pending_intent_and_indicator_state() {
     for entry in catalogue() {
+        if !entry.id.classic() {
+            continue;
+        } // Other strategies require distinct periods and products; see systems.rs.
         let spec = Specification {
             id: entry.id,
             ..Default::default()

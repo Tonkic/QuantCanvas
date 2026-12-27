@@ -1,4 +1,6 @@
 //! Public, credential-free spot connectors. Quotes never enter the closed-bar stream.
+mod cmc;
+pub use cmc::{Sentiment, sentiment};
 use futures_util::{SinkExt, StreamExt};
 use qc_market_data::{Bar, History, Market};
 use serde_json::{Value, json};

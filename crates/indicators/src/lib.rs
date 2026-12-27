@@ -105,6 +105,7 @@ impl Atr {
     }
 }
 
+pub mod window;
 #[cfg(test)]
 mod tests {
     use super::*;
