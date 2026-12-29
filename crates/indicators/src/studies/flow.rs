@@ -172,7 +172,12 @@ pub(super) fn compute(id: &str, b: &[Bar], c: &[f64]) -> Lines {
             })),
             30,
         ),
-        "PVT" => one(id, cumulative(&zip(&roc(c, 1), &v, |r, v| v * r / 100.))),
+        "PVT" => {
+            let returns = roc(c, 1);
+            let weighted = cumulative(&zip(&returns, &v, |r, v| v * r / 100.));
+            let legacy = cumulative(&zip(&returns, &v, |r, v| div(r, 100. * v, 0.)));
+            vec![line("PVT ×量", weighted), line("旧版 ÷量", legacy)]
+        }
         "EMV" => {
             let delta = change(&hl(b));
             let raw = map(len, |i| {
@@ -182,10 +187,10 @@ pub(super) fn compute(id: &str, b: &[Bar], c: &[f64]) -> Lines {
                     div(delta[i] * (b[i].high - b[i].low) * 1e8, v[i], 0.)
                 }
             });
-            with_ma(id, sma(&raw, 14), 9)
+            with_ma(id, raw, 14)
         }
         "VR" => {
-            let d = change(c);
+            let d = map(len, |i| c[i] - c[i.saturating_sub(1)]);
             let pos = sum(
                 &zip(&d, &v, |d, v| {
                     if d > 0. {
@@ -199,7 +204,7 @@ pub(super) fn compute(id: &str, b: &[Bar], c: &[f64]) -> Lines {
                 26,
             );
             let total = sum(&v, 26);
-            with_ma(id, zip(&pos, &total, |p, t| div(100. * p, t - p, NAN)), 6)
+            with_ma(id, zip(&pos, &total, |p, t| div(100. * p, t - p, 0.)), 6)
         }
         "MFI" => {
             let p = typical(b);

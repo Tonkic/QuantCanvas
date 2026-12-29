@@ -144,38 +144,34 @@ fn supertrend(b: &[Bar]) -> Lines {
     vec![line("Up", pos), line("Down", neg)]
 }
 fn sar(b: &[Bar]) -> V {
-    let mut values = vec![NAN; b.len()];
-    if b.len() < 2 {
-        return values;
-    }
-    let mut up = b[1].close >= b[0].close;
-    let (mut stop, mut extreme) = if up {
-        (b[0].low, b[0].high)
-    } else {
-        (b[0].high, b[0].low)
-    };
-    let mut af = 0.02_f64;
-    for (i, a) in b.iter().enumerate().skip(1) {
-        stop += af * (extreme - stop);
-        let p = b[i - 1];
-        let q = b[i.saturating_sub(2)];
-        stop = if up {
-            stop.min(p.low).min(q.low)
-        } else {
-            stop.max(p.high).max(q.high)
-        };
-        if (up && a.low < stop) || (!up && a.high > stop) {
-            stop = extreme;
-            up = !up;
-            extreme = if up { a.high } else { a.low };
-            af = 0.02
-        } else if (up && a.high > extreme) || (!up && a.low < extreme) {
-            extreme = if up { a.high } else { a.low };
-            af = (af + 0.02).min(0.2)
+    let (mut rising, mut extreme, mut stop, mut speed) = (false, f64::NAN, 0., 0.02_f64);
+    map(b.len(), |i| {
+        let a = b[i];
+        let prior = b[i.saturating_sub(1)];
+        let next = if rising { a.high } else { a.low };
+        if extreme.is_nan()
+            || if rising {
+                next > extreme
+            } else {
+                next < extreme
+            }
+        {
+            extreme = next;
+            speed = (speed + 0.02).min(0.2);
         }
-        values[i] = stop
-    }
-    values
+        stop += speed * (extreme - stop);
+        if (rising && stop > a.low) || (!rising && stop < a.high) {
+            stop = extreme;
+            extreme = f64::NAN;
+            speed = if rising { 0.02 } else { 0. };
+            rising = !rising;
+        } else if rising {
+            stop = stop.min(prior.low)
+        } else {
+            stop = stop.max(prior.high)
+        }
+        stop
+    })
 }
 // Interpolate display pivots only; an unconfirmed endpoint moves as more data arrives.
 fn zigzag(b: &[Bar]) -> V {
@@ -273,7 +269,7 @@ pub(super) fn compute(id: &str, b: &[Bar], c: &[f64], h: &[f64], l: &[f64]) -> L
                 })
                 .collect()
         }
-        "SMA" => one("SMA12/2", smooth(c, 12, 2. / 12.)),
+        "SMA" => one("SMA12/2", smooth(c, 12, 2. / 13.)),
         "BBI" => {
             let avg = [3, 6, 12, 24].map(|n| sma(c, n));
             one(

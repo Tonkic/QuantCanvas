@@ -3,6 +3,7 @@ mod bridge;
 mod chart;
 mod drawings;
 mod editor;
+mod layers;
 mod live;
 mod panels;
 mod workspace;

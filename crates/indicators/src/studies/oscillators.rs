@@ -46,47 +46,46 @@ fn directional(id: &str, b: &[Bar]) -> Lines {
     let p = component(true);
     let m = component(false);
     let dx = zip(&p, &m, |a, b| div(100. * (a - b).abs(), a + b, 0.));
-    let adx = if id == "ADX" {
-        rma(&dx, 14)
-    } else {
-        sma(&dx, 6)
-    };
+    let adx = rma(&dx, 14);
     let mut out = vec![line("+DI", p), line("-DI", m)];
     if id == "DMI" {
-        out.push(line("ADXR", zip(&adx, &lag(&adx, 6), |a, b| (a + b) / 2.)))
+        out.push(line("ADXR", zip(&adx, &lag(&adx, 5), |a, b| (a + b) / 2.)))
     }
     out.push(line("ADX", adx));
     out
 }
 fn energy(id: &str, b: &[Bar]) -> Lines {
-    let ratio = |n, kind| {
-        let component = |up: bool| {
-            sum(
-                &map(b.len(), |i| {
-                    let a = b[i];
-                    let ref_price = match kind {
-                        0 => a.open,
-                        _ if i == 0 => return NAN,
-                        1 => b[i - 1].close,
-                        _ => (b[i - 1].high + b[i - 1].low) / 2.,
-                    };
-                    if up {
-                        (a.high - ref_price).max(0.)
-                    } else {
-                        (ref_price - a.low).max(0.)
-                    }
-                }),
-                n,
-            )
-        };
-        zip(&component(true), &component(false), |a, b| {
-            div(100. * a, b, NAN)
-        })
-    };
     if id == "BRAR" {
-        return vec![line("AR", ratio(26, 0)), line("BR", ratio(26, 1))];
+        let ratio = |open: bool| {
+            let component = |up: bool| {
+                sum(
+                    &map(b.len(), |i| {
+                        let a = b[i];
+                        let p = if open {
+                            a.open
+                        } else {
+                            b[i.saturating_sub(1)].close
+                        };
+                        if up { a.high - p } else { p - a.low }
+                    }),
+                    26,
+                )
+            };
+            zip(&component(true), &component(false), |a, b| {
+                div(100. * a, b, 0.)
+            })
+        };
+        return vec![line("AR", ratio(true)), line("BR", ratio(false))];
     }
-    let cr = ratio(26, 2);
+    // The previous chart uses a per-candle ratio after a 26-bar warmup.
+    let cr = map(b.len(), |i| {
+        if i < 25 {
+            return NAN;
+        }
+        let a = b[i - 1];
+        let m = (a.high + a.close + a.low + a.open) / 4.;
+        div(100. * (b[i].high - m).max(0.), (m - b[i].low).max(0.), 0.)
+    });
     let mut out = vec![];
     for n in [10, 20, 40, 60] {
         out.push(line(&format!("MA{n}"), lag(&sma(&cr, n), n * 2 / 5 + 1)))
@@ -98,7 +97,13 @@ fn trend(id: &str, b: &[Bar], c: &[f64], h: &[f64], l: &[f64]) -> Lines {
     match id {
         "ADX" | "DMI" => directional(id, b),
         "DMA" => with_ma(id, sub(&sma(c, 10), &sma(c, 50)), 10),
-        "TRIX" => with_ma(id, roc(&ema(&ema(&ema(c, 12), 12), 12), 1), 9),
+        "TRIX" => {
+            let mut values = roc(&ema(&ema(&ema(c, 12), 12), 12), 1);
+            if let Some(seed) = values.get_mut(33) {
+                *seed = 0.
+            }
+            with_ma(id, values, 9)
+        }
         "CR" | "BRAR" => energy(id, b),
         "AROON" | "AROON_OSC" => {
             let latest = |w: &[f64], sign: f64| {
@@ -227,7 +232,17 @@ pub(super) fn compute(id: &str, b: &[Bar], c: &[f64], h: &[f64], l: &[f64]) -> L
                 line(
                     &format!("{id}{n}"),
                     if id == "RSI" {
-                        rsi(c, n)
+                        // Chart RSI uses rolling sums, unlike the Wilder RSI used by StochRSI.
+                        let changes = map(c.len(), |i| c[i] - c[i.saturating_sub(1)]);
+                        let gain = sum(&each(&changes, |x| x.max(0.)), n);
+                        let loss = sum(&each(&changes, |x| (-x).max(0.)), n);
+                        zip(&gain, &loss, |g, l| {
+                            if l == 0. {
+                                0.
+                            } else {
+                                100. - 100. / (1. + g / l)
+                            }
+                        })
                     } else {
                         zip(c, &sma(c, n), |x, m| div(100. * (x - m), m, 0.))
                     },
@@ -237,10 +252,10 @@ pub(super) fn compute(id: &str, b: &[Bar], c: &[f64], h: &[f64], l: &[f64]) -> L
         "KDJ" => kdj(c, h, l),
         "CCI" => one(
             id,
-            roll(&typical(b), 14, |w| {
-                let m = w.iter().sum::<f64>() / 14.;
-                let dev = w.iter().map(|v| (v - m).abs()).sum::<f64>() / 14.;
-                div(w[13] - m, 0.015 * dev, 0.)
+            roll(&typical(b), 20, |w| {
+                let m = w.iter().sum::<f64>() / 20.;
+                let dev = w.iter().map(|v| (v - m).abs()).sum::<f64>() / 20.;
+                div(w[19] - m, 0.015 * dev, 0.)
             }),
         ),
         "WR" => [6, 10, 14]
@@ -253,7 +268,13 @@ pub(super) fn compute(id: &str, b: &[Bar], c: &[f64], h: &[f64], l: &[f64]) -> L
             })
             .collect(),
         "MTM" => with_ma(id, sub(c, &lag(c, 12)), 6),
-        "ROC" => with_ma(id, roc(c, 12), 6),
+        "ROC" => {
+            let mut v = roc(c, 12);
+            if let Some(seed) = v.get_mut(11) {
+                *seed = 100. * (c[11] - c[0]) / c[0]
+            }
+            with_ma(id, v, 6)
+        }
         "AO" | "AC" => {
             let m = hl(b);
             let ao = sub(&sma(&m, 5), &sma(&m, 34));
@@ -269,7 +290,10 @@ pub(super) fn compute(id: &str, b: &[Bar], c: &[f64], h: &[f64], l: &[f64]) -> L
         "PSY" => with_ma(
             id,
             sma(
-                &zip(c, &lag(c, 1), |a, b| if a > b { 100. } else { 0. }),
+                &map(
+                    c.len(),
+                    |i| if i > 0 && c[i] > c[i - 1] { 100. } else { 0. },
+                ),
                 12,
             ),
             6,

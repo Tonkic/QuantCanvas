@@ -73,8 +73,8 @@ fn warmup_and_prior_channel_are_explicit() {
         calculate("DC", &b).unwrap()[0].values[19]
     );
     let r = calculate("RSI", &b).unwrap();
-    assert!(r[0].values[5].is_nan());
-    assert!(r[0].values[6].is_finite());
+    assert!(r[0].values[4].is_nan());
+    assert!(r[0].values[5].is_finite());
 }
 #[test]
 fn volume_is_conserved_and_vwap_restarts_at_utc_day() {

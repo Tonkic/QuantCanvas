@@ -667,8 +667,15 @@ impl eframe::App for Workspace {
                     }
                     if study.python.is_none() {
                         ui.checkbox(&mut self.chart.averages, "策略线");
-                        if !study.replay.marks.is_empty() {
-                            ui.checkbox(&mut self.chart.events, "结构标注");
+                        if study.id == StrategyId::SmcStructure || !study.replay.marks.is_empty() {
+                            ui.checkbox(
+                                &mut self.chart.events,
+                                if study.id == StrategyId::SmcStructure {
+                                    "SMC 聪明钱"
+                                } else {
+                                    "结构标注"
+                                },
+                            );
                         }
                     }
                     ui.checkbox(&mut self.chart.markers, "成交");
@@ -696,12 +703,14 @@ impl eframe::App for Workspace {
                         .on_hover_text("正数为支出，负数为收入");
                     }
                     if study.python.is_none()
+                        && study.id.classic()
                         && study.replay.slow.last().is_some_and(|v| !v.is_finite())
                     {
                         ui.label("指标预热不足");
                     }
                 });
                 ui.separator();
+                self.chart.layers.controls(ui, study);
                 self.panels.show(ui, study, &mut self.chart);
             });
     }

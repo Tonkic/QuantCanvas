@@ -43,12 +43,14 @@ impl Panels {
                 .clicked()
             {
                 self.pin(study, false);
+                self.pins.last_mut().unwrap().chart.layers = main.layers.snapshot();
             }
             if ui
                 .add_enabled(self.pins.len() < 3, egui::Button::new("独立窗口"))
                 .clicked()
             {
                 self.pin(study, true);
+                self.pins.last_mut().unwrap().chart.layers = main.layers.snapshot();
             }
             ui.checkbox(&mut self.linked, "时间联动");
             ui.separator();

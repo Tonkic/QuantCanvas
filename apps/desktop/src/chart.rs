@@ -33,6 +33,7 @@ pub struct Chart {
     pub averages: bool,
     pub markers: bool,
     pub events: bool,
+    pub layers: crate::layers::Layers,
     drag: f32,
     pub cursor: Option<i64>,
 }
@@ -44,6 +45,7 @@ impl Chart {
             averages: true,
             markers: true,
             events: true,
+            layers: Default::default(),
             drag: 0.,
             cursor: None,
         }
@@ -56,6 +58,7 @@ impl Chart {
         linked: Option<i64>,
     ) {
         self.cursor = None;
+        self.layers.refresh(ui, &study.history);
         let bars = study.history.bars();
         let replay = &study.replay;
         let (outer, response) =
@@ -63,7 +66,8 @@ impl Chart {
         if outer.width() < 210. || outer.height() < 160. {
             return;
         }
-        let plot = Rect::from_min_max(outer.min + vec2(4., 48.), outer.max - vec2(93., 30.));
+        let header = if self.layers.has_upper() { 67. } else { 48. };
+        let plot = Rect::from_min_max(outer.min + vec2(4., header), outer.max - vec2(93., 30.));
         let pointer = response.hover_pos().filter(|p| plot.contains(*p));
         let fraction = |x: f32| ((x - plot.left()) / plot.width()).clamp(0., 1.);
         if response.double_clicked() {
@@ -85,12 +89,17 @@ impl Chart {
         self.drag = self.drag.fract();
         let range = self.view.range();
         let visible = &bars[range.clone()];
-        let Some(scale) = Scale::visible(visible) else {
+        let Some(mut scale) = Scale::visible(visible) else {
             return;
         };
         let step = plot.width() / visible.len() as f32;
         let x = |i: usize| plot.left() + (i as f32 + 0.5) * step;
-        let height = plot.height() * 0.81;
+        self.layers.scale(range.clone(), &mut scale);
+        let height = if self.layers.lower() {
+            (plot.height() * 0.69).min(plot.height() - 40.).max(12.)
+        } else {
+            plot.height() * 0.81
+        };
         let y = |value: f64| plot.top() + scale.y(value) * height;
         let p = ui.painter_at(outer);
         let line = Stroke::new(1., GRID);
@@ -137,6 +146,9 @@ impl Chart {
                 0.,
                 color,
             );
+            if self.layers.lower() {
+                continue;
+            }
             let volume =
                 (b.volume / scale.volume.max(f64::MIN_POSITIVE)) as f32 * plot.height() * 0.16;
             candles.rect_filled(
@@ -163,13 +175,15 @@ impl Chart {
                 }
             }
         }
-        if self.events {
-            let first = replay.marks.partition_point(|m| m.index < range.start);
+        let strategy_marks = if self.events {
+            replay.marks.as_slice()
+        } else {
+            &[]
+        };
+        for marks in [strategy_marks, self.layers.marks()] {
+            let first = marks.partition_point(|m| m.index < range.start);
             let mut labels = Vec::<Rect>::new();
-            for mark in replay.marks[first..]
-                .iter()
-                .take_while(|m| m.index < range.end)
-            {
+            for mark in marks[first..].iter().take_while(|m| m.index < range.end) {
                 let color = if mark.up { GREEN } else { RED };
                 let px = x(mark.index - range.start);
                 let py = y(mark.price);
@@ -239,6 +253,15 @@ impl Chart {
             .and_then(|pos| self.view.at(fraction(pos.x)))
             .or(linked_index)
             .unwrap_or(range.end - 1);
+        self.layers.paint(crate::layers::Frame {
+            painter: &p,
+            plot,
+            scale: &scale,
+            height,
+            visible,
+            start: range.start,
+            index,
+        });
         let b = &bars[index];
         if pointer.is_some() {
             self.cursor = Some(b.open_ms);
