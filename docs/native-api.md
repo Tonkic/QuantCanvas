@@ -15,9 +15,9 @@
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | GET | `/health` | 进程状态，不验证行情连接 |
-| GET | `/strategies` | 原生策略 ID、版本和参数范围 |
+| GET | `/strategies` | 28 个原生策略的 ID、版本、参数和永续限制 |
 | GET | `/history` | 必填 `source`、`symbol`、`timeframe`；`before` 为不含端点的 UTC 毫秒，`limit` 为 1 至 2,000，默认 500 |
-| POST | `/backtest` | 对本地 v2 Parquet 原生周期执行回测。可用 `start_ms` 和 `end_ms` 指定左闭右开的开盘时间范围。至少 3 根；返回摘要和最近 100 笔成交，不写旧版回测缓存 |
+| POST | `/backtest` | 对本地 v2 Parquet 原生周期执行回测。可用 `start_ms` 和 `end_ms` 指定左闭右开的开盘时间范围。至少 3 根；返回摘要、最近 100 笔成交和最多 500 条 `recent_annotations`，不写旧版回测缓存 |
 | GET | `/snapshot` | 上述三个市场参数。返回交易所最近的已闭合 K 线，不写本地仓库 |
 | WebSocket | `/quotes` | 同样的市场参数。连接后 5 秒内将原始 CSRF 令牌作为第一条文本消息发送。收到 `market` 和 `quote`，包含 `bid`、`ask`、`last` 和 `received_ms`。每 30 秒重新验证会话 |
 
@@ -41,6 +41,9 @@
 - `sma-cross` 和 `ema-cross` 按 ID 选择均线。定仓支持 `"Fixed"`、`{"Exposure":0.5}`、`{"AtrRisk":0.01}`。
 - `channel-breakout` 使用 `spec.breakout.lookback`、`buffer` 和 `spec.settings.quantity`。`paper-trading-range-breakout` 使用 `spec.breakout` 的 `lookback`、`exit_days`、`buffer`、`exposure`。后者窗口单位为天。不要对突破策略指定其他定仓方式。
 - 仅在回测时可改用 `"product":{"Perpetual":{"leverage":10,"margin":0.1,"maintenance":0.005,"funding_8h":0}}`。
+
+- `smc-structure` 在 `spec.smc` 下配置，例如 `{"id":"smc-structure","smc":{"entry_mode":"order-block-retest","higher_timeframe":"4h"}}`。高周期须大于当前周期并为其整数倍。标注的 `index` 是确认位置，`origin` 是来源位置，均按本次回测区间从 0 计数。
+- 其余新增策略在 `spec.inputs` 下按目录中的参数名传入数值或布尔值，固定下单量使用 `spec.settings.quantity`。省略参数使用默认值。图表指标和 CMC 均不改变回测输入。
 
 ## 管理模拟盘
 

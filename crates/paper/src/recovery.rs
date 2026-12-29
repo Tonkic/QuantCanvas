@@ -17,11 +17,12 @@ impl Ledger {
             return Err(Error::Conflict);
         }
         let state: Summary = serde_json::from_str(&json)?;
-        if engine != ENGINE || version(state.spec)? != state.strategy_version {
+        if version(state.spec)? != state.strategy_version {
             return Err(Error::Version);
         }
         let step = state.market.interval_ms().map_err(|_| Error::Invalid)?;
         let mut runner = Runner::for_interval(state.spec, step).map_err(|_| Error::Invalid)?;
+        apply_engine(&engine, &mut runner)?;
         let (mut fills, mut orders) = (0i64, 0i64);
         let mut activated = false;
         {

@@ -10,10 +10,10 @@ QuantCanvas 采用六边形架构：领域内核不认识 CCXT、券商 SDK、Fa
 | --- | --- | --- |
 | `qc-market-data` | 校验市场身份、周期、OHLCV 和闭合时间，构造不可变 `History` | 不依赖存储或 UI |
 | `qc-history-parquet` | 读取 v1、v2 行情，合并已闭合的近期快照到 v2 文件 | 分区加锁、去重、验证后替换，不提交订单 |
-| `qc-indicators` | 维护 SMA、EMA 和 ATR 的增量计算状态 | 只依赖行情领域，不保存完整历史 |
+| `qc-indicators` | 增量均线和 ATR、策略滚动窗口、按需计算的 97 项图表指标 | 图表序列由桌面端按行情快照缓存，不把回绘数据传给策略 |
 | `qc-execution` | 用单标的账户记录现金和持仓，按开盘、盘中和收盘阶段模拟成交 | 内部分离 `portfolio` 和 `risk`，不访问交易所或 UI |
-| `qc-research` | 用版本化策略目录生成可恢复的 `Runner`，实现双均线和突破策略 | 回测与 Paper 共用执行器；策略只产生意图 |
-| `qc-feed` | Kraken、Coinbase 公共现货适配器 | 只读 REST 闭合 K 线和 WebSocket 报价；不接受自定义远程地址 |
+| `qc-research` | 从 28 项策略目录创建可恢复的 `Runner`，产生策略线与确认标注 | 回测与 Paper 共用执行器；策略只产生意图 |
+| `qc-feed` | Kraken、Coinbase 公共现货与 CoinMarketCap 市场情绪适配器 | 只读公开数据；不接受自定义远程地址，情绪仅供展示 |
 | `qc-paper` | 现货运行、恢复、成交序号和 SQLite 事务 | 受版本约束的本地检查点，独立于旧库 |
 | `quantcanvas-server` | 会话、授权、历史查询、回测和 Paper 调度 | Axum 接口与后台作业；不接触交易所密钥 |
 | `qc-charts` | 视口、光标定位和价格比例尺 | 不依赖 egui 或回测策略 |

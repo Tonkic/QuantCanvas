@@ -234,3 +234,26 @@ fn short_profit_gap_closes_once_and_removes_the_sibling_stop() {
     );
     assert_eq!((r.quantity, r.equity), (0., 10_050.));
 }
+
+#[test]
+fn slippage_can_leave_a_new_stop_beyond_the_raw_open() {
+    let h = history(&[(100., 100., 100.), (100., 102., 98.)]);
+    for (side, stop, exit) in [(Side::Buy, 100.25, 99.5), (Side::Sell, 99.75, 100.5)] {
+        let cfg = Config {
+            slippage: 0.005,
+            ..config(contract())
+        };
+        let r = simulate(&h, cfg, |_, _, _| {
+            Some(Intent::Enter {
+                side,
+                size: Size::Units(1.),
+                bracket: Some(Bracket { stop, target: None }),
+            })
+        })
+        .unwrap();
+        assert_eq!(r.fills.len(), 2);
+        assert_eq!(r.fills[1].reason, Reason::StopGap);
+        assert!((r.fills[1].price - exit).abs() < 1e-10);
+        assert_eq!(r.quantity, 0.);
+    }
+}

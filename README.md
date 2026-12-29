@@ -2,13 +2,15 @@
 
 **Windows 便携版**：在 `native/cloud` 分支运行 `update-native.cmd` 下载已通过 GitHub Actions 测试的程序。双击 `start.cmd` 或 `start-desktop.cmd` 打开 [原生研究工作台](docs/native-desktop.md)，双击 `start-remote.cmd` 打开本机模拟盘管理页。两个入口只运行 `runtime` 中的程序，不在本地编译，不需要 Python、Cargo 或 Node.js。参阅 [云端构建和更新](docs/portable.md)。
 
-**兼容版**：旧版完整 Web 工作台通过 `start-legacy.cmd` 或 `./start.sh` 显式启动，仍需要 Python 和 Node.js。旧版模拟盘、交易所账户、Sandbox 和尚未移植的策略不能由便携版接管。参阅 [部署和回退](docs/deployment.md) 与 [原生服务接口](docs/native-api.md)。
+**原生研究**：在左侧搜索 28 个 Rust 策略（原有 27 个和新增 EMA 交叉）。图表支持 30 项主图和 67 项副图指标，可独立开启 **SMC 聪明钱**。选择 **加载 CMC 情绪** 才会联网读取 CoinMarketCap 的市场恐惧与贪婪指数。
+
+**兼容版**：旧版完整 Web 工作台通过 `start-legacy.cmd` 或 `./start.sh` 显式启动，仍需要 Python 和 Node.js。旧版模拟盘、交易所账户、Sandbox 和 Python 插件不能由便携版接管。参阅 [部署和回退](docs/deployment.md) 与 [原生服务接口](docs/native-api.md)。
 
 **数据库与历史行情**：单机使用两份 SQLite（业务库和原生模拟盘账本），历史 K 线使用 Zstd 压缩的 Parquet。Rust 直接读取分区，Python 使用内存 DuckDB 查询。参阅 [检查存储、备份和恢复](docs/storage.md)，了解 SQLite 运行库要求和移除 Python 的条件。
 
 当前聚合栈包括 CCXT、TA-Lib、Polars、PyArrow/Parquet、DuckDB、Alembic，并把 Hummingbot 与 vn.py 作为可选受管运行时接入。安装方式、数据布局和运行时配置见 [聚合组件说明](docs/integrations.md)。
 
-策略工作台由后端 catalogue 驱动，当前包含教学用 SMA 交叉、SMC 结构/流动性/Order Block、高低价通道突破、ADX+RSI、Ichimoku Cloud、BB-Keltner Squeeze、OBV-RSI 成交量突破，并支持 Python entry point 与本地策略插件。多个策略可以在同一批闭合 K 线和同一执行参数下并行回测、排序并叠加权益曲线，选中任一结果后可继续查看标注/成交或带入 Paper Bot。SMC 的可量化定义、数据限制与参考边界见 [策略与 SMC 规则](docs/strategies.md)。
+旧版 Web 工作台支持 Python entry point 与本地策略插件，可在同一批闭合 K 线上并行回测、排序并叠加权益曲线。原生工作台可固定图表快照进行对比。SMC 的可量化定义、数据限制与参考边界见 [策略与 SMC 规则](docs/strategies.md)。
 
 QuantCanvas 是一个可组合的量化研究、回测与交易执行工作台。首版骨架把领域模型、策略、回测、组合与外部连接器分开，让同一策略以后可以在历史数据、模拟盘和实盘之间迁移。
 

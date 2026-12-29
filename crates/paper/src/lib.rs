@@ -16,7 +16,17 @@ fn version(spec: Specification) -> Result<&'static str> {
         .map(|d| d.version)
         .ok_or(Error::Version)
 }
-const ENGINE: &str = "native-paper-v1";
+const ENGINE: &str = "native-paper-v2";
+fn apply_engine(engine: &str, runner: &mut Runner) -> Result<()> {
+    match engine {
+        ENGINE => Ok(()),
+        "native-paper-v1" => {
+            runner.use_legacy_paper_v1();
+            Ok(())
+        }
+        _ => Err(Error::Version),
+    }
+}
 #[derive(Debug, PartialEq)]
 pub enum Error {
     NotFound,
@@ -270,9 +280,6 @@ impl Ledger {
         if auto != automatic {
             return Err(Error::Conflict);
         }
-        if engine != ENGINE {
-            return Err(Error::Version);
-        }
         let mut state: Summary = serde_json::from_str(&summary)?;
         if state.strategy_version != version(state.spec)? {
             return Err(Error::Version);
@@ -281,6 +288,7 @@ impl Ledger {
             return Err(Error::Conflict);
         }
         let mut runner: Runner = serde_json::from_slice(&checkpoint)?;
+        apply_engine(&engine, &mut runner)?;
         if runner.count() != state.bars || runner.last() != state.last_ms {
             return Err(Error::Conflict);
         }

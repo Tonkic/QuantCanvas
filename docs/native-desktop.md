@@ -40,6 +40,8 @@
 
 ## 选择策略
 
+在策略菜单按中文名或 ID 搜索。原有 27 个内置策略和新增 `ema-cross` 都在 Rust 中运行。切换策略后选择 **重新回测** 更新结果。部分策略仅限永续模拟。以下是基础策略：
+
 | 实现 | ID 和规则 |
 | --- | --- |
 | Rust | `sma-cross`、`ema-cross`：快速和慢速均线交叉，支持下表三种定仓方式。 |
@@ -63,7 +65,18 @@
 
 默认参数与 Python `sma-cross` 的现货配置一致：快速周期 10、慢速周期 30、初始资金 100,000、每次买入 0.1、手续费和滑点各 5 个基点（1 bp = 0.01%）。快线上穿时买入，下穿时退出。信号在收盘后产生，按下一根可用 K 线开盘价计入滑点和费用。末尾没有下一根时不成交。期末按最后收盘价估值，不强制平仓。回撤从初始资金及此后权益峰值计算。
 
-EMA 使用首个完整窗口的算术平均值初始化。ATR 先读取前一根收盘价，再用前 14 个真实波幅的平均值初始化，之后采用 Wilder 平滑。图表和策略使用同一份均线数据。
+## 添加指标和市场情绪
+
+1. 在图表上方选择 **主图** 或 **副图**，按名称或 ID 搜索。每张图可选择一项主图叠加和一项技术副图，合计可选 30 项主图、67 项副图。图例显示光标处的数值，预热或缺值显示 `—`。固定窗口保留选择。关闭副图后恢复默认成交量柱。
+2. 选择 **SMC 聪明钱** 在其他策略上叠加默认双向结构。Swing、BOS、CHoCH、扫掠、FVG 和订单块按确认位置显示，不改变原策略成交。要调整确认长度、订单块回测、回撤、高周期和风险定仓，切换到 `smc-structure` 策略并重新回测。
+3. 选择 **加载 CMC 情绪** 联网读取 CoinMarketCap 市场恐惧与贪婪指数。悬停查看更新时间和样本数。副图按 K 线开盘时间匹配历史日值，缺失日期不填充；当前分数单独显示。取消勾选恢复技术副图。该数据不参与交易。
+
+> [!NOTE]
+> VPVR 按可见窗口重新分配成交量；它和 CVD、VOL_DELTA 都是 OHLCV 估算，不代表真实主动买卖。AVP 用收盘价乘成交量估算成交额。PVT 同时标出常用的成交量乘法和旧图表的除法。ZigZag、迟行线、单时段枢轴点可能回绘，仅供观察。图表 RSI 沿用旧库的滚动涨跌总和及零损失时返回 0 的约定，不等于策略的 Wilder RSI。
+
+## 区分策略线和显示指标
+
+策略交叉线与交易决定共用均线。EMA 使用首个完整窗口的算术平均值初始化。策略 ATR 先读取前一根收盘价，再用前 14 个真实波幅的平均值初始化，之后采用 Wilder 平滑。独立图表 ATR 沿用旧图表口径，首根取最高价减最低价。
 
 永续模式允许反向开仓。回放先结算跨过的 UTC 00:00、08:00 和 16:00 资金费时点，按当前可用开盘价计算；跨缺口可能合并多次结算。净资金费正数表示支出。然后检查开盘跳空，执行上一根收盘产生的指令，最后才检查盘中高低点。盘中同时触及有利和不利边界时先处理不利边界，止损和强平都触及时按更近的风险边界处理。强平价按持仓均价和杠杆简化计算。
 
@@ -81,6 +94,11 @@ $env:QUANTCANVAS_DESKTOP_BIN = (Resolve-Path .\runtime\quantcanvas-desktop.exe).
 & $env:QUANTCANVAS_DESKTOP_BIN --check 'D:\history\bars.parquet'
 & $env:QUANTCANVAS_DESKTOP_BIN --check 'D:\history\bars.parquet' --perpetual --trades
 & $env:QUANTCANVAS_DESKTOP_BIN --check 'D:\history\bars.parquet' --strategy=channel-breakout
+& $env:QUANTCANVAS_DESKTOP_BIN --strategies
+& $env:QUANTCANVAS_DESKTOP_BIN --check 'D:\history\bars.parquet' --strategy=smc-structure --annotations
+& $env:QUANTCANVAS_DESKTOP_BIN --indicators
+& $env:QUANTCANVAS_DESKTOP_BIN --indicator MACD 'D:\history\bars.parquet'
+& $env:QUANTCANVAS_DESKTOP_BIN --cmc
 ```
 
 `--perpetual` 使用默认永续参数（杠杆 10、保证金 10%、维持保证金 0.5%、8 小时资金费率 0）。`--trades` 在摘要后逐行输出 UTC 开盘毫秒、方向、成交价、数量、手续费和成交原因，便于逐笔对照。

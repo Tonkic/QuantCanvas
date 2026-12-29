@@ -241,6 +241,9 @@ pub fn simulate(
 /// Persist only after a successful step. The ledger owns the fill journal.
 #[derive(serde::Serialize, serde::Deserialize)]
 pub struct Simulator {
+    // The ledger owns the rules version. Never trust one from a serialized checkpoint.
+    #[serde(skip)]
+    legacy_paper_v1: bool,
     broker: Broker,
     peak: f64,
     pending: Option<Intent>,
@@ -257,6 +260,7 @@ impl Simulator {
             ..Report::default()
         };
         Ok(Self {
+            legacy_paper_v1: false,
             broker: Broker {
                 config,
                 account,
@@ -268,6 +272,10 @@ impl Simulator {
             last: None,
             count: 0,
         })
+    }
+    /// Only for continuing an existing v1 Paper journal, not a user-settable backtest option.
+    pub fn use_legacy_paper_v1(&mut self) {
+        self.legacy_paper_v1 = true;
     }
     pub fn report(&self) -> &Report {
         &self.broker.report
@@ -306,6 +314,11 @@ impl Simulator {
         broker.protect(i, b.open, b.open, true)?;
         if let Some(intent) = self.pending.take() {
             broker.execute(i, b.open, intent)?;
+            // A stop can be valid against the slipped fill but already crossed at the
+            // raw open. Resolve that gap before inspecting the high/low of this bar.
+            if !self.legacy_paper_v1 && matches!(intent, Intent::Enter { .. } | Intent::Target(_)) {
+                broker.protect(i, b.open, b.open, true)?;
+            }
         }
         broker.protect(i, b.low, b.high, false)?;
         let equity = broker.account.equity(b.close);

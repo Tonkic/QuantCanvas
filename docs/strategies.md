@@ -1,5 +1,13 @@
 # 策略与 SMC 规则
 
+## 查看原生策略
+
+便携版使用 Rust 注册表。执行 `runtime\quantcanvas-desktop.exe --strategies` 或登录后请求 `GET /api/native/strategies`，查看原有 27 个 ID 及新增的 `ema-cross`。在桌面左侧搜索中文名或 ID 后选择 **重新回测**。原生策略包含结构与流动性、技术突破、趋势跟踪、时间序列动量、目标波动率、日内和短线策略。只支持永续的策略不能用于现货模拟盘。
+
+要在其他策略上研究结构，请使用 [原生工作台的独立图层](native-desktop.md)。独立图层不提交交易意图。SMC 不能证明真实机构订单，CMC 是外部市场情绪，不是 SMC 信号。
+
+## 旧版 Web 和 Python 注册表
+
 QuantCanvas 通过一个 Strategy Registry 暴露策略。`GET /api/strategies` 返回稳定 ID、版本、参数 schema、来源与能力；回测和 Paper Trading 从同一个 Registry 构造同一策略，不维护两套交易逻辑。
 
 ## 当前内置策略

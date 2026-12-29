@@ -187,3 +187,92 @@ fn repeated_errors_do_not_rewrite_the_run_and_success_clears_them() {
         .unwrap();
     assert_eq!(writes, 3);
 }
+
+#[test]
+fn old_checkpoint_and_new_run_keep_their_entry_gap_rules_during_rebuild() {
+    use qc_research::{Reason, Sizing};
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("versions.db");
+    let m = market();
+    let mut s = spec();
+    s.model.sizing = Sizing::AtrRisk(0.01);
+    let mut candles: Vec<_> = (0..16).map(|i| bar(i, 116. - i as f64)).collect();
+    candles.push(bar(16, 105.));
+    for (legacy, reason) in [(true, Reason::Stop), (false, Reason::StopGap)] {
+        let db = Ledger::open(&path).unwrap();
+        let id = db.create(1, m.clone(), s, false).unwrap();
+        db.set_running(1, id, true).unwrap();
+        db.advance(1, id, &m, &candles, i64::MAX).unwrap();
+        assert_eq!(db.orders(1, id, i64::MAX).unwrap()[0]["status"], "pending");
+        let raw = rusqlite::Connection::open(&path).unwrap();
+        let engine: String = raw
+            .query_row("SELECT engine FROM runs WHERE id=?", [id], |r| r.get(0))
+            .unwrap();
+        assert_eq!(engine, "native-paper-v2");
+        if legacy {
+            raw.execute("UPDATE runs SET engine='native-paper-v1',summary=json_remove(summary,'$.spec.smc','$.spec.inputs'),checkpoint=CAST(json_remove(CAST(checkpoint AS TEXT),'$.strategy.Cross.spec.smc','$.strategy.Cross.spec.inputs') AS BLOB) WHERE id=?",[id]).unwrap();
+        }
+        drop(raw);
+        drop(db);
+        let db = Ledger::open(&path).unwrap();
+        // The new stop is 102.5714..., between the raw open and slipped entry.
+        db.advance(1, id, &m, &[bar(17, 102.55)], i64::MAX).unwrap();
+        let fills = db.fills(1, id, i64::MAX).unwrap();
+        assert_eq!(fills.len(), 2);
+        assert_eq!(fills[0].fill.reason, reason);
+        assert_eq!(db.orders(1, id, i64::MAX).unwrap()[0]["fill_seq"], 1);
+        db.set_running(1, id, false).unwrap();
+        assert_eq!(db.rebuild(1, id), Ok(18));
+        assert_eq!(db.fills(1, id, i64::MAX).unwrap()[0].fill, fills[0].fill);
+    }
+}
+
+#[test]
+fn trailing_amendment_survives_restart_without_phantom_orders() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("trailing.db");
+    let m = market();
+    let s = Specification {
+        id: qc_research::StrategyId::SmaAtrTrailing,
+        ..Default::default()
+    };
+    let mut bars: Vec<_> = (0..101).map(|i| bar(i, 100.)).collect();
+    bars.push(bar(101, 104.));
+    for (open, fill_count) in [(104.5, 1), (105.5, 2)] {
+        let db = Ledger::open(&path).unwrap();
+        let id = db.create(1, m.clone(), s, false).unwrap();
+        db.set_running(1, id, true).unwrap();
+        db.advance(1, id, &m, &bars, i64::MAX).unwrap();
+        db.advance(1, id, &m, &[bar(102, 105.)], i64::MAX).unwrap();
+        let orders = db.orders(1, id, i64::MAX).unwrap();
+        assert_eq!(orders.len(), 1);
+        assert_eq!(orders[0]["status"], "filled");
+        db.set_running(1, id, false).unwrap();
+        assert_eq!(db.rebuild(1, id), Ok(103));
+        drop(db);
+        let db = Ledger::open(&path).unwrap();
+        db.set_running(1, id, true).unwrap();
+        // The pending stop is near 104.90. Reject an already crossed amendment;
+        // otherwise it replaces the original stop before this candle's low.
+        db.advance(
+            1,
+            id,
+            &m,
+            &[Bar {
+                low: 104.4,
+                ..bar(103, open)
+            }],
+            i64::MAX,
+        )
+        .unwrap();
+        let fills = db.fills(1, id, i64::MAX).unwrap();
+        assert_eq!(fills.len(), fill_count);
+        if fill_count == 2 {
+            assert_eq!(fills[0].fill.reason, qc_research::Reason::Stop);
+            assert!(fills[0].fill.price > 104.8);
+        }
+        assert_eq!(db.orders(1, id, i64::MAX).unwrap(), orders);
+        db.set_running(1, id, false).unwrap();
+        assert_eq!(db.rebuild(1, id), Ok(104));
+    }
+}

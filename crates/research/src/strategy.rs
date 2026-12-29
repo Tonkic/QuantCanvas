@@ -445,6 +445,9 @@ impl Runner {
         };
         Ok(Self { sim, strategy })
     }
+    pub fn use_legacy_paper_v1(&mut self) {
+        self.sim.use_legacy_paper_v1();
+    }
     pub fn advance(&mut self, bar: &Bar, active: bool) -> Result<Lines, &'static str> {
         let mut output = Ok((None, None));
         self.sim.advance(bar, |_, bar, position| {
