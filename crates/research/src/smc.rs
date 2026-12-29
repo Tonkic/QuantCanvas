@@ -90,14 +90,15 @@ impl Default for SmcSettings {
 }
 impl SmcSettings {
     pub(crate) fn validate(self) -> Result<(), &'static str> {
-        if !(1..=20).contains(&self.swing_length)
-            || !(1..=100).contains(&self.setup_window)
-            || !(2..=100).contains(&self.atr_period)
-            || !(0.1..=5.).contains(&self.displacement_atr)
-            || !(0.5..=10.).contains(&self.risk_reward)
-            || !(self.risk_fraction > 0. && self.risk_fraction <= 1.)
-            || self.minimum_pullbacks > 4
-        {
+        let valid = (1..=20).contains(&self.swing_length)
+            && (1..=100).contains(&self.setup_window)
+            && (2..=100).contains(&self.atr_period)
+            && (0.1..=5.).contains(&self.displacement_atr)
+            && (0.5..=10.).contains(&self.risk_reward)
+            && self.risk_fraction > 0.
+            && self.risk_fraction <= 1.
+            && self.minimum_pullbacks <= 4;
+        if !valid {
             return Err("invalid SMC parameters");
         }
         Ok(())
