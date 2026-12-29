@@ -383,16 +383,14 @@ impl Workspace {
                         && self.python.is_none()
                         && (self.spec.id.classic() || self.spec.id.fixed_quantity())
                         && !(self.spec.id == StrategyId::SmcStructure && self.spec.smc.risk_sizing)
-                        && self.spec.inputs.get("risk_sizing").unwrap_or_else(|| {
-                            if matches!(
-                                self.spec.id,
-                                StrategyId::DynamicMacdTrend | StrategyId::ObvRsiBreakout
-                            ) {
-                                1.
-                            } else {
-                                0.
-                            }
-                        }) == 0.
+                        && !self.spec.inputs.get("risk_sizing").map_or_else(
+                            || {
+                                qc_research::parameters(self.spec.id)
+                                    .iter()
+                                    .any(|f| f.name == "risk_sizing" && f.default == true)
+                            },
+                            |value| value != 0.,
+                        )
                     {
                         match &mut model.sizing {
                             Sizing::Fixed => {
