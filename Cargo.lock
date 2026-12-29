@@ -2440,8 +2440,10 @@ dependencies = [
 name = "qc-indicators"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "qc-market-data",
  "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -2483,6 +2485,7 @@ dependencies = [
  "qc-charts",
  "qc-feed",
  "qc-history-parquet",
+ "qc-indicators",
  "qc-market-data",
  "qc-research",
  "serde",

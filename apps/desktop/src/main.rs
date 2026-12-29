@@ -133,6 +133,31 @@ fn save_recent(args: Vec<String>) -> Result<usize, String> {
 fn main() -> eframe::Result {
     let mut args = env::args_os().skip(1);
     let first = args.next();
+    if first.as_deref() == Some(std::ffi::OsStr::new("--indicators")) {
+        println!("{}", serde_json::json!(qc_indicators::studies::catalogue()));
+        return Ok(());
+    }
+    if first.as_deref() == Some(std::ffi::OsStr::new("--indicator")) {
+        let Some((id, path)) = args
+            .next()
+            .and_then(|v| v.into_string().ok())
+            .zip(args.next())
+        else {
+            eprintln!("--indicator ID <bars.parquet>");
+            std::process::exit(2)
+        };
+        let history =
+            qc_history_parquet::load(Path::new(&path), qc_feed::now()).unwrap_or_else(|e| {
+                eprintln!("{e}");
+                std::process::exit(1)
+            });
+        let lines = qc_indicators::studies::calculate(&id, history.bars()).unwrap_or_else(|e| {
+            eprintln!("{e}");
+            std::process::exit(2)
+        });
+        serde_json::to_writer(std::io::stdout().lock(), &lines).expect("indicator output");
+        return Ok(());
+    }
     if first.as_deref() == Some(std::ffi::OsStr::new("--strategies")) {
         println!("{}", serde_json::json!(qc_research::directory()));
         return Ok(());

@@ -11,6 +11,7 @@ legacy-python = []
 
 [dependencies]
 qc-market-data.workspace = true
+qc-indicators.workspace = true
 qc-history-parquet.workspace = true
 qc-charts.workspace = true
 qc-research.workspace = true
